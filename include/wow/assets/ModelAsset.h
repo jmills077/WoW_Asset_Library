@@ -1,0 +1,74 @@
+#pragma once
+
+#include <cstddef>
+#include <span>
+#include <string>
+#include <vector>
+
+#include "wow/core/Result.h"
+#include "wow/assets/StaticMesh.h"
+#include "wow/assets/MeshSection.h"
+#include "wow/assets/RenderBatch.h"
+
+namespace wow::assets
+{
+    class ModelAsset
+    {
+    public:
+        [[nodiscard]]
+        static core::Result<ModelAsset> create(
+            std::string name,
+            StaticMesh mesh,
+            std::vector<MeshSection> sections,
+            std::vector<RenderBatch> renderBatches);
+
+        [[nodiscard]]
+        const std::string& name() const noexcept;
+
+        [[nodiscard]]
+        const StaticMesh& mesh() const noexcept;
+
+        [[nodiscard]]
+        std::span<const MeshSection> sections() const noexcept;
+
+        [[nodiscard]]
+        std::span<const RenderBatch> renderBatches() const noexcept;
+
+        [[nodiscard]]
+        std::size_t vertexCount() const noexcept;
+
+        [[nodiscard]]
+        std::size_t indexCount() const noexcept;
+
+        [[nodiscard]]
+        std::size_t triangleCount() const noexcept;
+
+        [[nodiscard]]
+        std::size_t sectionCount() const noexcept;
+
+        [[nodiscard]]
+        std::size_t renderBatchCount() const noexcept;
+
+        [[nodiscard]]
+        std::size_t textureBindingCount() const noexcept;
+
+        [[nodiscard]]
+        bool empty() const noexcept;
+
+        [[nodiscard]]
+        const math::BoundingBox& boundingBox() const noexcept;
+
+    private:
+        ModelAsset(
+            std::string name,
+            StaticMesh mesh,
+            std::vector<MeshSection> sections,
+            std::vector<RenderBatch> renderBatches);
+
+        std::string m_name;
+        StaticMesh m_mesh;
+
+        std::vector<MeshSection> m_sections;
+        std::vector<RenderBatch> m_renderBatches;
+    };
+}

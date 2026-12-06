@@ -1,6 +1,7 @@
 ﻿add_library(wow_asset_library STATIC
     assets/Image.cpp
     assets/StaticMesh.cpp
+    assets/ModelAsset.cpp
     assembly/M2MeshAssembler.cpp
     assembly/M2SectionAssembler.cpp
     assembly/M2MaterialResolver.cpp
@@ -10,6 +11,7 @@
     assembly/M2PixelShaderTraitsResolver.cpp
     assembly/M2TextureBindingResolver.cpp
     assembly/M2RenderBatchResolver.cpp
+    assembly/M2ModelAssembler.cpp
     exporters/ObjWriter.cpp
     io/BinaryFile.cpp
     io/BinaryReader.cpp
