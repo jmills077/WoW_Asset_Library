@@ -11,6 +11,8 @@
     formats/m2/M2Container.cpp
     formats/m2/M2ContainerParser.cpp
     formats/m2/M2Array.cpp
+    formats/m2/M2HeaderParser.cpp
+    formats/m2/M2VertexParser.cpp
 )
 
 add_library(wow::assets ALIAS wow_asset_library)

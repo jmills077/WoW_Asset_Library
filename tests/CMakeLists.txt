@@ -28,6 +28,8 @@ add_executable(wow_asset_tests
     formats/tga/TgaWriterTests.cpp
     formats/m2/M2ContainerParserTests.cpp
     formats/m2/M2ArrayTests.cpp
+    formats/m2/M2HeaderParserTests.cpp
+    formats/m2/M2VertexParserTests.cpp
 )
 
 target_link_libraries(wow_asset_tests PRIVATE

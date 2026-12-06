@@ -1,16 +1,25 @@
 #include "M2Inspector.h"
 
+#include <array>
 #include <cstdint>
 #include <iomanip>
 #include <iostream>
 #include <span>
 #include <string>
+#include <fstream>
+#include <limits>
+#include <locale>
+#include <vector>
 
 #include "wow/core/Error.h"
 #include "wow/io/BinaryFile.h"
 #include "wow/io/BinaryReader.h"
 #include "wow/formats/m2/M2Container.h"
 #include "wow/formats/m2/M2ContainerParser.h"
+#include "wow/formats/m2/M2Header.h"
+#include "wow/formats/m2/M2HeaderParser.h"
+#include "wow/formats/m2/M2Vertex.h"
+#include "wow/formats/m2/M2VertexParser.h"
 
 namespace wow::tools
 {
@@ -19,6 +28,12 @@ namespace wow::tools
         using formats::m2::M2Container;
         using formats::m2::M2ContainerType;
         using formats::m2::M2ContainerParser;
+        using formats::m2::M2Array;
+        using formats::m2::M2Header;
+        using formats::m2::M2HeaderParser;
+        using formats::m2::M2Vertex;
+        using formats::m2::M2VertexParser;
+        using formats::m2::M2VertexRecordSize;
 
         void printError(const core::Error& error)
         {
@@ -234,6 +249,333 @@ namespace wow::tools
                     << '\n';
             }
         }
+
+        void printHeaderInfo(const M2Header& header)
+        {
+            std::cout
+                << "\n========================================\n"
+                << "MD20 model header\n"
+                << "========================================\n\n";
+
+            std::cout
+                << "Model name:         " << header.name << '\n'
+                << "Model version:      " << header.version << '\n'
+                << "Header size:        " << header.headerSize()
+                << " bytes\n"
+                << "Global flags:       0x"
+                << std::hex << header.globalFlags
+                << std::dec << '\n'
+                << "Skin profiles:      "
+                << header.skinProfileCount << '\n'
+                << "Texture combiners:  "
+                << (header.hasTextureCombinerCombos()
+                    ? "Present" : "Absent")
+                << '\n';
+        }
+
+        void printArrayDescriptors(const M2Header& header)
+        {
+            struct ArrayInfo
+            {
+                const char* name;
+                const M2Array& array;
+            };
+
+            const std::array arrays{
+                ArrayInfo{"Name", header.nameDescriptor},
+                ArrayInfo{"Global sequences", header.globalSequences},
+                ArrayInfo{"Animations", header.animations},
+                ArrayInfo{"Animation lookup", header.animationLookup},
+                ArrayInfo{"Bones", header.bones},
+                ArrayInfo{"Key bone lookup", header.keyBoneLookup},
+                ArrayInfo{"Vertices", header.vertices},
+                ArrayInfo{"Colors", header.colors},
+                ArrayInfo{"Textures", header.textures},
+                ArrayInfo{"Texture weights", header.textureWeights},
+                ArrayInfo{"Texture transforms", header.textureTransforms},
+                ArrayInfo{"Replaceable texture lookup", header.replaceableTextureLookup},
+                ArrayInfo{"Materials", header.materials},
+                ArrayInfo{"Bone lookup", header.boneLookup},
+                ArrayInfo{"Texture lookup", header.textureLookup},
+                ArrayInfo{"Texture coordinate lookup", header.textureCoordinateLookup},
+                ArrayInfo{"Texture weight lookup", header.textureWeightLookup},
+                ArrayInfo{"Texture transform lookup", header.textureTransformLookup},
+                ArrayInfo{"Collision indices", header.collisionIndices},
+                ArrayInfo{"Collision vertices", header.collisionVertices},
+                ArrayInfo{"Collision normals", header.collisionNormals},
+                ArrayInfo{"Attachments", header.attachments},
+                ArrayInfo{"Attachment lookup", header.attachmentLookup},
+                ArrayInfo{"Events", header.events},
+                ArrayInfo{"Lights", header.lights},
+                ArrayInfo{"Cameras", header.cameras},
+                ArrayInfo{"Camera lookup", header.cameraLookup},
+                ArrayInfo{"Ribbon emitters", header.ribbonEmitters},
+                ArrayInfo{"Particle emitters", header.particleEmitters}
+            };
+
+            std::cout
+                << "\n========================================\n"
+                << "MD20 array descriptors\n"
+                << "========================================\n\n";
+
+            std::cout
+                << std::left
+                << std::setw(32) << "Array"
+                << std::right
+                << std::setw(12) << "Count"
+                << std::setw(12) << "Offset"
+                << '\n';
+
+            std::cout << std::string(56, '-') << '\n';
+
+            const auto printArray = [](
+                const char* name,
+                const M2Array& array)
+                {
+                    std::cout
+                        << std::left
+                        << std::setw(32) << name
+                        << std::right
+                        << std::setw(12) << array.count
+                        << std::setw(12) << array.offset
+                        << '\n';
+                };
+
+            for (const auto& info : arrays)
+            {
+                printArray(info.name, info.array);
+            }
+
+            if (header.textureCombinerCombos)
+            {
+                printArray(
+                    "Texture combiner combos",
+                    header.textureCombinerCombos.value());
+            }
+        }
+
+        void printVector3(const math::Vector3& vector)
+        {
+            std::cout
+                << '('
+                << vector.x << ", "
+                << vector.y << ", "
+                << vector.z << ')';
+        }
+
+        void printBoundingVolumes(const M2Header& header)
+        {
+            std::cout
+                << "\n========================================\n"
+                << "Bounding volumes\n"
+                << "========================================\n\n";
+
+            const auto previousFlags = std::cout.flags();
+            const auto previousPrecision = std::cout.precision();
+
+            std::cout
+                << std::fixed
+                << std::setprecision(9);
+
+            std::cout << "Bounding box:\n";
+
+            std::cout << "  Min:    ";
+            printVector3(header.boundingBox.min);
+            std::cout << '\n';
+
+            std::cout << "  Max:    ";
+            printVector3(header.boundingBox.max);
+            std::cout << '\n';
+
+            std::cout
+                << "  Radius: "
+                << header.boundingSphereRadius
+                << "\n\n";
+
+            std::cout << "Collision box:\n";
+
+            std::cout << "  Min:    ";
+            printVector3(header.collisionBox.min);
+            std::cout << '\n';
+
+            std::cout << "  Max:    ";
+            printVector3(header.collisionBox.max);
+            std::cout << '\n';
+
+            std::cout
+                << "  Radius: "
+                << header.collisionSphereRadius
+                << '\n';
+
+            std::cout.flags(previousFlags);
+            std::cout.precision(previousPrecision);
+        }
+
+        void printVertexInfo(
+            std::span<const M2Vertex> vertices)
+        {
+            std::cout
+                << "\n========================================\n"
+                << "M2 vertex data\n"
+                << "========================================\n\n";
+
+            std::cout
+                << "Decoded vertices:    "
+                << vertices.size() << '\n'
+                << "Native record size:  "
+                << M2VertexRecordSize << " bytes\n"
+                << "Native data size:    "
+                << vertices.size() * M2VertexRecordSize
+                << " bytes\n";
+
+            if (vertices.empty())
+            {
+                return;
+            }
+
+            const auto previousFlags = std::cout.flags();
+            const auto previousPrecision = std::cout.precision();
+
+            std::cout
+                << std::fixed
+                << std::setprecision(9);
+
+            const auto& vertex = vertices.front();
+
+            std::cout << "\nFirst vertex:\n";
+
+            std::cout << "  Position:     ";
+            printVector3(vertex.position);
+            std::cout << '\n';
+
+            std::cout << "  Normal:       ";
+            printVector3(vertex.normal);
+            std::cout << '\n';
+
+            std::cout << "  Bone weights: ";
+
+            for (const auto weight : vertex.boneWeights)
+            {
+                std::cout
+                    << static_cast<unsigned int>(weight)
+                    << ' ';
+            }
+
+            std::cout << '\n';
+
+            std::cout << "  Bone indices: ";
+
+            for (const auto index : vertex.boneIndices)
+            {
+                std::cout
+                    << static_cast<unsigned int>(index)
+                    << ' ';
+            }
+
+            std::cout << '\n';
+
+            for (std::size_t i = 0;
+                i < vertex.textureCoordinates.size();
+                ++i)
+            {
+                const auto& uv =
+                    vertex.textureCoordinates[i];
+
+                std::cout
+                    << "  UV" << i << ":          "
+                    << '(' << uv.x << ", " << uv.y << ')'
+                    << '\n';
+            }
+
+            std::cout.flags(previousFlags);
+            std::cout.precision(previousPrecision);
+        }
+
+        core::Result<void> exportVerticesCsv(
+            const std::filesystem::path& outputPath,
+            std::span<const M2Vertex> vertices)
+        {
+            std::ofstream output{
+                outputPath,
+                std::ios::out | std::ios::trunc
+            };
+
+            if (!output)
+            {
+                return core::Result<void>::failure({
+                    core::ErrorCode::FileOpenFailed,
+                    "Failed to open vertex CSV: " +
+                        outputPath.string(),
+                    std::nullopt
+                    });
+            }
+
+            output.imbue(std::locale::classic());
+
+            output << std::setprecision(
+                std::numeric_limits<float>::max_digits10);
+
+            output
+                << "index,"
+                << "px,py,pz,"
+                << "nx,ny,nz,"
+                << "w0,w1,w2,w3,"
+                << "b0,b1,b2,b3,"
+                << "u0,v0,u1,v1\n";
+
+            for (std::size_t i = 0;
+                i < vertices.size();
+                ++i)
+            {
+                const auto& vertex = vertices[i];
+
+                output
+                    << i
+                    << ',' << vertex.position.x
+                    << ',' << vertex.position.y
+                    << ',' << vertex.position.z
+                    << ',' << vertex.normal.x
+                    << ',' << vertex.normal.y
+                    << ',' << vertex.normal.z;
+
+                for (const auto weight : vertex.boneWeights)
+                {
+                    output
+                        << ','
+                        << static_cast<unsigned int>(weight);
+                }
+
+                for (const auto index : vertex.boneIndices)
+                {
+                    output
+                        << ','
+                        << static_cast<unsigned int>(index);
+                }
+
+                for (const auto& uv : vertex.textureCoordinates)
+                {
+                    output
+                        << ',' << uv.x
+                        << ',' << uv.y;
+                }
+
+                output << '\n';
+            }
+
+            output.close();
+
+            if (!output)
+            {
+                return core::Result<void>::failure({
+                    core::ErrorCode::FileWriteFailed,
+                    "Failed to write vertex CSV: " +
+                        outputPath.string(),
+                    std::nullopt
+                    });
+            }
+
+            return core::Result<void>::success();
+        }
     }
 
     int runM2Inspector(
@@ -285,6 +627,80 @@ namespace wow::tools
             << "\n========================================\n"
             << "Container validation: PASSED\n"
             << "========================================\n";
+
+        const auto headerResult =
+            M2HeaderParser::parse(container.modelData());
+
+        if (!headerResult)
+        {
+            printError(headerResult.error());
+
+            std::cerr
+                << "\nError offsets above are relative "
+                << "to the MD20 payload.\n"
+                << "Header validation: FAILED\n";
+
+            return 1;
+        }
+
+        const auto& header = headerResult.value();
+
+        printHeaderInfo(header);
+        printArrayDescriptors(header);
+        printBoundingVolumes(header);
+
+        std::cout
+            << "\n========================================\n"
+            << "Header validation: PASSED\n"
+            << "========================================\n";
+
+        const auto vertexResult =
+            M2VertexParser::parse(
+                container.modelData(),
+                header.vertices);
+
+        if (!vertexResult)
+        {
+            printError(vertexResult.error());
+
+            std::cerr
+                << "\nError offsets above are relative "
+                << "to the MD20 payload.\n"
+                << "Vertex parsing: FAILED\n";
+
+            return 1;
+        }
+
+        const auto& vertices = vertexResult.value();
+
+        printVertexInfo(vertices);
+
+        std::cout
+            << "\n========================================\n"
+            << "Vertex parsing: PASSED\n"
+            << "========================================\n";
+
+        auto csvPath = path;
+
+        csvPath.replace_extension(".vertices.csv");
+
+        const auto exportResult =
+            exportVerticesCsv(csvPath, vertices);
+
+        if (!exportResult)
+        {
+            printError(exportResult.error());
+
+            std::cerr
+                << "\nVertex CSV export: FAILED\n";
+
+            return 1;
+        }
+
+        std::cout
+            << "\nVertex CSV export: PASSED\n"
+            << "Output: " << csvPath.string()
+            << '\n';
 
         return 0;
     }

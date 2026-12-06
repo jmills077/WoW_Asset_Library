@@ -21,7 +21,7 @@ namespace wow::core
 
 		//Format Parsing
 		InvalidMagic,
-		UnsopportedVersion,
+		UnsupportedVersion,
 		UnsupportedFormat,
 		InvalidData
 	};
