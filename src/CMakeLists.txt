@@ -16,6 +16,7 @@
     io/BinaryFile.cpp
     io/BinaryReader.cpp
     io/ChunkReader.cpp
+    loaders/M2ModelLoader.cpp
     codecs/bc/BcDecoder.cpp
     formats/blp/BlpParser.cpp
     formats/blp/BlpTexture.cpp

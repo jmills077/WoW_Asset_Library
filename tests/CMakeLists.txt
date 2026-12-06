@@ -45,6 +45,7 @@ add_executable(wow_asset_tests
     io/BinaryReaderTests.cpp
     io/FourCCTests.cpp
     io/ChunkReaderTests.cpp
+    loaders/M2ModelLoaderTests.cpp
     codecs/bc/BcDecoderTests.cpp
     codecs/bc/BcImageDecoderTests.cpp
     formats/blp/BlpParserTests.cpp
