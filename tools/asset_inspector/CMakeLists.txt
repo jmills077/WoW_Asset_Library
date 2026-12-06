@@ -3,6 +3,7 @@ add_executable(wow_asset_inspector
     BlpInventory.cpp
     M2Inspector.cpp
     SkinInspector.cpp
+    M2ObjExporter.cpp
 )
 
 target_link_libraries(wow_asset_inspector PRIVATE

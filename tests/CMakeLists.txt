@@ -14,12 +14,15 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(googletest)
 
 add_executable(wow_asset_tests
+    assets/StaticMeshTests.cpp
+    assets/ImageTests.cpp
+    assembly/M2MeshAssemblerTests.cpp
+    exporters/ObjWriterTests.cpp
     core/ResultTests.cpp
     io/BinaryFileTests.cpp
     io/BinaryReaderTests.cpp
     io/FourCCTests.cpp
     io/ChunkReaderTests.cpp
-    assets/ImageTests.cpp
     codecs/bc/BcDecoderTests.cpp
     codecs/bc/BcImageDecoderTests.cpp
     formats/blp/BlpParserTests.cpp

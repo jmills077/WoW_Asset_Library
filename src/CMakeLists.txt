@@ -1,8 +1,11 @@
 ﻿add_library(wow_asset_library STATIC
+    assets/Image.cpp
+    assets/StaticMesh.cpp
+    assembly/M2MeshAssembler.cpp
+    exporters/ObjWriter.cpp
     io/BinaryFile.cpp
     io/BinaryReader.cpp
     io/ChunkReader.cpp
-    assets/Image.cpp
     codecs/bc/BcDecoder.cpp
     formats/blp/BlpParser.cpp
     formats/blp/BlpTexture.cpp

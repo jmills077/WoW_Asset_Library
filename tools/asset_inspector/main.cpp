@@ -6,6 +6,7 @@
 #include "BlpInventory.h"
 #include "M2Inspector.h"
 #include "SkinInspector.h"
+#include "M2ObjExporter.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -370,12 +371,21 @@ int main(int argc, char* argv[])
             }
         }
 
+        if (command == "--m2-export-obj" && argc == 5)
+        {
+            return wow::tools::runM2ObjExporter(
+                std::filesystem::path{ argv[2] },
+                std::filesystem::path{ argv[3] },
+                std::filesystem::path{ argv[4] });
+        }
+
         std::cout
             << "Usage:\n"
             << "  wow_asset_inspector\n"
             << "  wow_asset_inspector --blp-inventory <directory>\n"
             << "  wow_asset_inspector --m2-inspect <file>\n"
-            << "  wow_asset_inspector --skin-inspect <skin-file> [m2-file]\n";
+            << "  wow_asset_inspector --skin-inspect <skin-file> [m2-file]\n"
+            << "  wow_asset_inspector --m2-export-obj <m2-file> <skin-file> <output-obj>\n";
 
         return command == "--help" && argc == 2
             ? 0
