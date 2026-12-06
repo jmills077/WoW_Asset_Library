@@ -7,6 +7,7 @@
 #include "M2Inspector.h"
 #include "SkinInspector.h"
 #include "M2ObjExporter.h"
+#include "ModelInspector.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -379,13 +380,31 @@ int main(int argc, char* argv[])
                 std::filesystem::path{ argv[4] });
         }
 
+        if (argc >= 2 &&
+            std::string_view(argv[1]) == "--model-inspect")
+        {
+            if (argc != 4)
+            {
+                std::cerr
+                    << "Usage: wow_asset_inspector "
+                    << "--model-inspect <m2> <skin>\n";
+
+                return 1;
+            }
+
+            return wow::tools::runModelInspector(
+                argv[2],
+                argv[3]);
+        }
+
         std::cout
             << "Usage:\n"
             << "  wow_asset_inspector\n"
             << "  wow_asset_inspector --blp-inventory <directory>\n"
             << "  wow_asset_inspector --m2-inspect <file>\n"
             << "  wow_asset_inspector --skin-inspect <skin-file> [m2-file]\n"
-            << "  wow_asset_inspector --m2-export-obj <m2-file> <skin-file> <output-obj>\n";
+            << "  wow_asset_inspector --m2-export-obj <m2-file> <skin-file> <output-obj>\n"
+            << "  wow_asset_inspector ---model-inspect <m2> <skin>\n";
 
         return command == "--help" && argc == 2
             ? 0
