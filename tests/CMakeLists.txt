@@ -35,6 +35,7 @@ add_executable(wow_asset_tests
     formats/m2/M2VertexParserTests.cpp
     formats/skin/SkinHeaderParserTests.cpp
     formats/skin/SkinTopologyParserTests.cpp
+    formats/skin/SkinSubmeshParserTests.cpp
 )
 
 target_link_libraries(wow_asset_tests PRIVATE

@@ -21,6 +21,8 @@
 
 #include "wow/formats/skin/SkinTopology.h"
 #include "wow/formats/skin/SkinTopologyParser.h"
+#include "wow/formats/skin/SkinSubmesh.h"
+#include "wow/formats/skin/SkinSubmeshParser.h"
 
 #include "wow/formats/m2/M2ContainerParser.h"
 #include "wow/formats/m2/M2HeaderParser.h"
@@ -592,6 +594,83 @@ namespace wow::tools
 
             return core::Result<void>::success();
         }
+
+        void printSubmeshInfo(
+            std::span<const formats::skin::SkinSubmesh> submeshes)
+        {
+            std::cout
+                << "\n========================================\n"
+                << "SKIN decoded submeshes\n"
+                << "========================================\n\n"
+                << "Decoded submeshes: "
+                << submeshes.size() << "\n\n";
+
+            const auto oldFlags = std::cout.flags();
+            const auto oldPrecision = std::cout.precision();
+
+            std::cout
+                << std::fixed
+                << std::setprecision(9);
+
+            for (std::size_t i = 0; i < submeshes.size(); ++i)
+            {
+                const auto& submesh = submeshes[i];
+
+                std::cout
+                    << "Submesh array index: " << i << '\n'
+                    << "Submesh ID:          "
+                    << submesh.submeshId << '\n'
+                    << "Level:               "
+                    << submesh.level << "\n\n"
+
+                    << "Vertex start:        "
+                    << submesh.vertexStart << '\n'
+                    << "Vertex count:        "
+                    << submesh.vertexCount << "\n\n"
+
+                    << "Triangle start:      "
+                    << submesh.triangleStart << '\n'
+                    << "Index count:         "
+                    << submesh.triangleCount << '\n'
+                    << "Complete triangles:  "
+                    << submesh.triangleCount / 3 << '\n'
+                    << "Remaining indices:   "
+                    << submesh.triangleCount % 3 << "\n\n"
+
+                    << "Bone count:          "
+                    << submesh.boneCount << '\n'
+                    << "Bone start:          "
+                    << submesh.boneStart << '\n'
+                    << "Bone influences:     "
+                    << submesh.boneInfluences << '\n'
+                    << "Center bone index:   "
+                    << submesh.centerBoneIndex << "\n\n"
+
+                    << "Center position:\n"
+                    << "  ("
+                    << submesh.centerPosition.x << ", "
+                    << submesh.centerPosition.y << ", "
+                    << submesh.centerPosition.z << ")\n\n"
+
+                    << "Sort center position:\n"
+                    << "  ("
+                    << submesh.sortCenterPosition.x << ", "
+                    << submesh.sortCenterPosition.y << ", "
+                    << submesh.sortCenterPosition.z << ")\n\n"
+
+                    << "Sort radius:\n"
+                    << "  " << submesh.sortRadius << "\n\n";
+
+                if (i + 1 < submeshes.size())
+                {
+                    std::cout
+                        << "----------------------------------------\n\n";
+                }
+            }
+
+            std::cout.flags(oldFlags);
+            std::cout.precision(oldPrecision);
+        }
     }
 
     int runSkinInspector(
@@ -672,6 +751,32 @@ namespace wow::tools
         std::cout
             << "\n========================================\n"
             << "SKIN topology validation: PASSED\n"
+            << "========================================\n";
+
+        const auto submeshResult =
+            formats::skin::SkinSubmeshParser::parse(
+                file.data(),
+                header.submeshes);
+
+        if (!submeshResult)
+        {
+            printError(submeshResult.error());
+
+            std::cerr
+                << "Error offset is relative to the "
+                << "beginning of the SKIN file.\n"
+                << "SKIN submesh parsing: FAILED\n";
+
+            return 1;
+        }
+
+        const auto& submeshes = submeshResult.value();
+
+        printSubmeshInfo(submeshes);
+
+        std::cout
+            << "========================================\n"
+            << "SKIN submesh parsing: PASSED\n"
             << "========================================\n";
 
         if (m2Path)
