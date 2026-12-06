@@ -38,6 +38,7 @@ add_executable(wow_asset_tests
     formats/skin/SkinSubmeshParserTests.cpp
     formats/skin/SkinTextureUnitParserTests.cpp
     formats/m2/M2MaterialParserTests.cpp
+    formats/m2/M2TextureParserTests.cpp
 )
 
 target_link_libraries(wow_asset_tests PRIVATE

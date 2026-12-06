@@ -22,6 +22,8 @@
 #include "wow/formats/m2/M2VertexParser.h"
 #include "wow/formats/m2/M2Material.h"
 #include "wow/formats/m2/M2MaterialParser.h"
+#include "wow/formats/m2/M2Texture.h"
+#include "wow/formats/m2/M2TextureParser.h"
 
 namespace wow::tools
 {
@@ -625,6 +627,176 @@ namespace wow::tools
             std::cout.flags(oldFlags);
             std::cout.fill(oldFill);
         }
+
+        void printTextureInfo(
+            std::span<const formats::m2::M2Texture> textures)
+        {
+            std::cout
+                << "\n========================================\n"
+                << "M2 decoded textures\n"
+                << "========================================\n\n"
+                << "Decoded textures: "
+                << textures.size() << "\n\n";
+
+            const auto oldFlags = std::cout.flags();
+            const auto oldFill = std::cout.fill();
+
+            for (std::size_t i = 0; i < textures.size(); ++i)
+            {
+                const auto& texture = textures[i];
+
+                std::cout
+                    << std::dec
+                    << "Texture index:   " << i << '\n'
+
+                    << "Type:            "
+                    << texture.type << '\n'
+
+                    << "Flags:           "
+                    << texture.flags
+                    << " (0x"
+                    << std::hex
+                    << std::setw(8)
+                    << std::setfill('0')
+                    << texture.flags
+                    << std::dec
+                    << std::setfill(' ')
+                    << ")\n"
+
+                    << "Filename length: "
+                    << texture.filenameDescriptor.count << '\n'
+
+                    << "Filename offset: "
+                    << texture.filenameDescriptor.offset << '\n'
+
+                    << "Filename:        ";
+
+                if (texture.filename.empty())
+                {
+                    std::cout << "(None)";
+                }
+                else
+                {
+                    std::cout << texture.filename;
+                }
+
+                std::cout << "\n\n";
+
+                if (i + 1 < textures.size())
+                {
+                    std::cout
+                        << "----------------------------------------\n\n";
+                }
+            }
+
+            std::cout.flags(oldFlags);
+            std::cout.fill(oldFill);
+        }
+
+        void printTextureReferences(
+            std::span<const formats::m2::M2Texture> textures,
+            std::span<const std::uint32_t> textureFileIds)
+        {
+            const auto oldFlags = std::cout.flags();
+            const auto oldFill = std::cout.fill();
+
+            std::cout
+                << std::dec
+                << std::setfill(' ')
+                << "\n========================================\n"
+                << "M2 texture references\n"
+                << "========================================\n\n"
+
+                << "Texture descriptors: "
+                << textures.size() << '\n'
+
+                << "TXID entries:        "
+                << textureFileIds.size() << "\n\n";
+
+            std::cout
+                << std::left
+                << std::setw(10) << "Index"
+                << std::setw(10) << "Type"
+                << std::setw(15) << "FileDataID"
+                << "Filename\n"
+
+                << "----------------------------------------"
+                << "--------------------\n";
+
+            std::size_t fileIdReferences = 0;
+            std::size_t filenameReferences = 0;
+            std::size_t missingReferences = 0;
+
+            for (std::size_t i = 0; i < textures.size(); ++i)
+            {
+                const auto& texture = textures[i];
+
+                const bool hasFileId =
+                    i < textureFileIds.size()
+                    && textureFileIds[i] != 0;
+
+                const bool hasFilename =
+                    !texture.filename.empty();
+
+                std::cout
+                    << std::setw(10) << i
+                    << std::setw(10) << texture.type;
+
+                if (hasFileId)
+                {
+                    std::cout
+                        << std::setw(15)
+                        << textureFileIds[i];
+
+                    ++fileIdReferences;
+                }
+                else
+                {
+                    std::cout
+                        << std::setw(15) << "-";
+                }
+
+                if (hasFilename)
+                {
+                    std::cout << texture.filename;
+
+                    ++filenameReferences;
+                }
+                else
+                {
+                    std::cout << "-";
+                }
+
+                std::cout << '\n';
+
+                if (!hasFileId && !hasFilename)
+                {
+                    ++missingReferences;
+                }
+            }
+
+            std::cout
+                << std::right
+                << "\nDescriptors with FileDataID: "
+                << fileIdReferences << '\n'
+
+                << "Descriptors with filename:   "
+                << filenameReferences << '\n'
+
+                << "Descriptors with neither:    "
+                << missingReferences << '\n';
+
+            if (!textureFileIds.empty()
+                && textureFileIds.size() != textures.size())
+            {
+                std::cout
+                    << "\nWARNING: Texture descriptor count "
+                    << "and TXID entry count differ.\n";
+            }
+
+            std::cout.flags(oldFlags);
+            std::cout.fill(oldFill);
+        }
     }
 
     int runM2Inspector(
@@ -754,6 +926,36 @@ namespace wow::tools
             << "========================================\n"
             << "M2 material parsing: PASSED\n"
             << "========================================\n";
+
+        const auto textureResult =
+            formats::m2::M2TextureParser::parse(
+                container.modelData(),
+                header.textures);
+
+        if (!textureResult)
+        {
+            printError(textureResult.error());
+
+            std::cerr
+                << "Error offset is relative to the "
+                << "beginning of the MD20 payload.\n"
+                << "M2 texture parsing: FAILED\n";
+
+            return 1;
+        }
+
+        const auto& textures = textureResult.value();
+
+        printTextureInfo(textures);
+
+        std::cout
+            << "========================================\n"
+            << "M2 texture parsing: PASSED\n"
+            << "========================================\n";
+
+        printTextureReferences(
+            textures,
+            container.textureFileIds());
 
         auto csvPath = path;
 

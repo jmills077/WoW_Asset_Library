@@ -7,6 +7,7 @@
 #include "wow/core/ErrorCode.h"
 #include "wow/io/BinaryReader.h"
 #include "wow/formats/m2/M2Material.h"
+#include "wow/formats/m2/M2Texture.h"
 
 namespace wow::formats::m2
 {
@@ -142,7 +143,7 @@ namespace wow::formats::m2
                 ArrayInfo{header.keyBoneLookup, 2, "keyBoneLookup"},
                 ArrayInfo{header.vertices, 48, "vertices"},
                 ArrayInfo{header.colors, 40, "colors"},
-                ArrayInfo{header.textures, 16, "textures"},
+                ArrayInfo{header.textures, M2TextureRecordSize, "textures"},
                 ArrayInfo{header.textureWeights, 20, "textureWeights"},
                 ArrayInfo{header.textureTransforms, 60, "textureTransforms"},
                 ArrayInfo{header.replaceableTextureLookup, 2, "replaceableTextureLookup"},
