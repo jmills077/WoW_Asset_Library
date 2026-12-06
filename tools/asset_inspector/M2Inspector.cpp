@@ -12,6 +12,7 @@
 #include <vector>
 #include <string_view>
 #include <cstddef>
+#include <unordered_set>
 
 #include "wow/core/Error.h"
 #include "wow/io/BinaryFile.h"
@@ -29,6 +30,8 @@
 #include "wow/formats/m2/M2LookupParser.h"
 #include "wow/assets/BlendMode.h"
 #include "wow/assembly/M2MaterialResolver.h"
+#include "wow/assets/TextureAddressMode.h"
+#include "wow/assembly/M2TextureResolver.h"
 
 namespace wow::tools
 {
@@ -1179,6 +1182,246 @@ namespace wow::tools
                     : "PARTIAL")
                 << '\n';
         }
+
+        constexpr std::string_view textureAddressModeName(
+            assets::TextureAddressMode mode) noexcept
+        {
+            switch (mode)
+            {
+            case assets::TextureAddressMode::Clamp:
+                return "Clamp";
+
+            case assets::TextureAddressMode::Repeat:
+                return "Repeat";
+
+            default:
+                return "Unknown";
+            }
+        }
+
+        void printResolvedTextureInfo(
+            std::span<const assembly::ResolvedM2Texture> textures)
+        {
+            std::cout
+                << "\n========================================\n"
+                << "Resolved texture references\n"
+                << "========================================\n\n";
+
+            std::cout
+                << "Texture count: "
+                << textures.size()
+                << "\n\n";
+
+            std::size_t fullyResolvedCount = 0;
+            std::size_t partiallyResolvedCount = 0;
+
+            std::size_t fileDataIdCount = 0;
+            std::size_t filenameCount = 0;
+            std::size_t missingIdentityCount = 0;
+
+            std::size_t replaceableCount = 0;
+            std::size_t unknownFlagCount = 0;
+
+            std::unordered_set<std::uint32_t> uniqueFileDataIds;
+
+            const auto originalFlags = std::cout.flags();
+            const auto originalFill = std::cout.fill();
+
+            for (std::size_t i = 0; i < textures.size(); ++i)
+            {
+                const auto& resolved = textures[i];
+
+                const auto& native = resolved.nativeTexture;
+                const auto& reference = resolved.reference;
+                const auto& sampler = resolved.sampler;
+
+                std::cout
+                    << "Texture " << i << '\n'
+                    << "----------------------------------------\n";
+
+                std::cout
+                    << "Native type:           "
+                    << native.type
+                    << '\n';
+
+                std::cout
+                    << "Native flags:          0x"
+                    << std::hex
+                    << std::uppercase
+                    << std::setfill('0')
+                    << std::setw(8)
+                    << native.flags
+                    << std::dec
+                    << std::setfill(' ')
+                    << '\n';
+
+                std::cout << "Native TXID:           ";
+
+                if (resolved.nativeFileDataId.has_value())
+                {
+                    std::cout << resolved.nativeFileDataId.value();
+                }
+                else
+                {
+                    std::cout << "Absent";
+                }
+
+                std::cout << '\n';
+
+                std::cout
+                    << "Native filename:       "
+                    << (native.filename.empty()
+                        ? "(none)"
+                        : native.filename)
+                    << '\n';
+
+                std::cout << "Resolved FileDataID:   ";
+
+                if (reference.hasFileDataId())
+                {
+                    std::cout << reference.fileDataId.value();
+                }
+                else
+                {
+                    std::cout << "(none)";
+                }
+
+                std::cout << '\n';
+
+                std::cout
+                    << "Resolved filename:     "
+                    << (reference.hasFilename()
+                        ? reference.filename
+                        : "(none)")
+                    << '\n';
+
+                std::cout
+                    << "Resource identity:     "
+                    << (reference.hasIdentity()
+                        ? "Available"
+                        : "Missing")
+                    << '\n';
+
+                std::cout
+                    << "U addressing:          "
+                    << textureAddressModeName(sampler.addressU)
+                    << '\n';
+
+                std::cout
+                    << "V addressing:          "
+                    << textureAddressModeName(sampler.addressV)
+                    << '\n';
+
+                std::cout
+                    << "Replaceable:           "
+                    << (resolved.isReplaceable() ? "Yes" : "No")
+                    << '\n';
+
+                std::cout
+                    << "Unknown flags:         0x"
+                    << std::hex
+                    << std::uppercase
+                    << std::setfill('0')
+                    << std::setw(8)
+                    << resolved.unknownFlags
+                    << std::dec
+                    << std::setfill(' ')
+                    << '\n';
+
+                std::cout
+                    << "Resolution status:     "
+                    << (resolved.isFullyResolved()
+                        ? "Fully resolved"
+                        : "Partially resolved")
+                    << "\n\n";
+
+                // Collect summary statistics.
+
+                if (resolved.isFullyResolved())
+                {
+                    ++fullyResolvedCount;
+                }
+                else
+                {
+                    ++partiallyResolvedCount;
+                }
+
+                if (reference.hasFileDataId())
+                {
+                    ++fileDataIdCount;
+
+                    uniqueFileDataIds.insert(
+                        reference.fileDataId.value());
+                }
+
+                if (reference.hasFilename())
+                {
+                    ++filenameCount;
+                }
+
+                if (!reference.hasIdentity())
+                {
+                    ++missingIdentityCount;
+                }
+
+                if (resolved.isReplaceable())
+                {
+                    ++replaceableCount;
+                }
+
+                if (resolved.hasUnknownFlags())
+                {
+                    ++unknownFlagCount;
+                }
+            }
+
+            std::cout.flags(originalFlags);
+            std::cout.fill(originalFill);
+
+            std::cout
+                << "========================================\n"
+                << "Texture resolution summary\n"
+                << "========================================\n\n";
+
+            std::cout
+                << "Total textures:              "
+                << textures.size()
+                << '\n'
+                << "Fully resolved:              "
+                << fullyResolvedCount
+                << '\n'
+                << "Partially resolved:          "
+                << partiallyResolvedCount
+                << '\n'
+                << "Textures with FileDataID:    "
+                << fileDataIdCount
+                << '\n'
+                << "Unique FileDataIDs:          "
+                << uniqueFileDataIds.size()
+                << '\n'
+                << "Repeated FileDataID entries: "
+                << fileDataIdCount - uniqueFileDataIds.size()
+                << '\n'
+                << "Textures with filename:      "
+                << filenameCount
+                << '\n'
+                << "Textures missing identity:   "
+                << missingIdentityCount
+                << '\n'
+                << "Replaceable textures:        "
+                << replaceableCount
+                << '\n'
+                << "Textures with unknown flags: "
+                << unknownFlagCount
+                << '\n';
+
+            std::cout
+                << "\nTexture resolution: "
+                << (partiallyResolvedCount == 0
+                    ? "COMPLETE"
+                    : "PARTIAL")
+                << '\n';
+        }
     }
 
     int runM2Inspector(
@@ -1327,6 +1570,25 @@ namespace wow::tools
 
             return 1;
         }
+
+        auto resolvedTextureResult =
+            assembly::M2TextureResolver::resolveAll(
+                textureResult.value(),
+                container.textureFileIds());
+
+        if (!resolvedTextureResult)
+        {
+            printError(resolvedTextureResult.error());
+
+            std::cerr
+                << "M2 texture resolution\n"
+                << "M2 texture resolution: FAILED\n";
+
+            return 1;
+        }
+
+        printResolvedTextureInfo(
+            resolvedTextureResult.value());
 
         const auto& textures = textureResult.value();
 
