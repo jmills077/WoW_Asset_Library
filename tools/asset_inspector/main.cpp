@@ -5,6 +5,7 @@
 
 #include "BlpInventory.h"
 #include "M2Inspector.h"
+#include "SkinInspector.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -353,11 +354,18 @@ int main(int argc, char* argv[])
                 std::filesystem::path{ argv[2] });
         }
 
+        if (command == "--skin-inspect" && argc == 3)
+        {
+            return wow::tools::runSkinInspector(
+                std::filesystem::path{ argv[2] });
+        }
+
         std::cout
             << "Usage:\n"
             << "  wow_asset_inspector\n"
             << "  wow_asset_inspector --blp-inventory <directory>\n"
-            << "  wow_asset_inspector --m2-inspect <file>\n";
+            << "  wow_asset_inspector --m2-inspect <file>\n"
+            << "  wow_asset_inspector --skin-inspect <file>\n";
 
         return command == "--help" && argc == 2
             ? 0
