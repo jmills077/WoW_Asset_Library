@@ -18,14 +18,14 @@
 #include "wow/formats/skin/SkinHeader.h"
 #include "wow/formats/skin/SkinHeaderParser.h"
 #include "wow/core/ErrorCode.h"
-
 #include "wow/formats/skin/SkinTopology.h"
 #include "wow/formats/skin/SkinTopologyParser.h"
 #include "wow/formats/skin/SkinSubmesh.h"
 #include "wow/formats/skin/SkinSubmeshParser.h"
-
 #include "wow/formats/m2/M2ContainerParser.h"
 #include "wow/formats/m2/M2HeaderParser.h"
+#include "wow/formats/skin/SkinTextureUnit.h"
+#include "wow/formats/skin/SkinTextureUnitParser.h"
 
 namespace wow::tools
 {
@@ -671,6 +671,162 @@ namespace wow::tools
             std::cout.flags(oldFlags);
             std::cout.precision(oldPrecision);
         }
+
+        void printTextureUnitInfo(
+            std::span<const formats::skin::SkinTextureUnit> units)
+        {
+            std::cout
+                << "\n========================================\n"
+                << "SKIN decoded texture units\n"
+                << "========================================\n\n"
+                << "Decoded texture units: "
+                << units.size() << "\n\n";
+
+            const auto oldFlags = std::cout.flags();
+
+            for (std::size_t i = 0; i < units.size(); ++i)
+            {
+                const auto& unit = units[i];
+
+                std::cout
+                    << "Texture unit index: " << i << "\n\n"
+
+                    << "Flags:                 "
+                    << static_cast<unsigned int>(unit.flags)
+                    << " (0x"
+                    << std::hex
+                    << static_cast<unsigned int>(unit.flags)
+                    << std::dec << ")\n"
+
+                    << "Priority:              "
+                    << static_cast<int>(unit.priority) << '\n'
+
+                    << "Shader ID:             "
+                    << unit.shaderId
+                    << " (0x"
+                    << std::hex << unit.shaderId
+                    << std::dec << ")\n"
+
+                    << "Flags2:                "
+                    << unit.flags2
+                    << " (0x"
+                    << std::hex << unit.flags2
+                    << std::dec << ")\n\n"
+
+                    << "Skin section index:    "
+                    << unit.skinSectionIndex << '\n'
+
+                    << "Color index:           "
+                    << unit.colorIndex;
+
+                if (unit.colorIndex == 0xFFFFu)
+                {
+                    std::cout << " (None)";
+                }
+
+                std::cout
+                    << '\n'
+                    << "Material index:        "
+                    << unit.materialIndex << '\n'
+
+                    << "Material layer:        "
+                    << unit.materialLayer << "\n\n"
+
+                    << "Texture count:         "
+                    << unit.textureCount << '\n'
+
+                    << "Texture combo index:   "
+                    << unit.textureComboIndex << '\n'
+
+                    << "TexCoord combo index:  "
+                    << unit.textureCoordComboIndex << '\n'
+
+                    << "TexWeight combo index: "
+                    << unit.textureWeightComboIndex << '\n'
+
+                    << "TexTrans combo index:  "
+                    << unit.textureTransformComboIndex << "\n\n";
+
+                if (i + 1 < units.size())
+                {
+                    std::cout
+                        << "----------------------------------------\n\n";
+                }
+            }
+
+            std::cout.flags(oldFlags);
+        }
+
+        void printRenderingRelationships(
+            std::span<const formats::skin::SkinSubmesh> submeshes,
+            std::span<const formats::skin::SkinTextureUnit> units)
+        {
+            std::cout
+                << "\n========================================\n"
+                << "SKIN rendering relationships\n"
+                << "========================================\n\n";
+
+            std::size_t validReferences = 0;
+
+            std::cout
+                << std::left
+                << std::setw(10) << "Batch"
+                << std::setw(12) << "Section"
+                << std::setw(12) << "Submesh ID"
+                << std::setw(12) << "Indices"
+                << std::setw(12) << "Material"
+                << std::setw(10) << "Textures"
+                << '\n'
+                << "------------------------------------------------"
+                << "--------------------\n";
+
+            for (std::size_t i = 0; i < units.size(); ++i)
+            {
+                const auto& unit = units[i];
+
+                std::cout
+                    << std::setw(10) << i
+                    << std::setw(12) << unit.skinSectionIndex;
+
+                if (unit.skinSectionIndex < submeshes.size())
+                {
+                    const auto& submesh =
+                        submeshes[unit.skinSectionIndex];
+
+                    std::cout
+                        << std::setw(12) << submesh.submeshId
+                        << std::setw(12) << submesh.triangleCount;
+
+                    ++validReferences;
+                }
+                else
+                {
+                    std::cout
+                        << std::setw(12) << "INVALID"
+                        << std::setw(12) << "-";
+                }
+
+                std::cout
+                    << std::setw(12) << unit.materialIndex
+                    << std::setw(10) << unit.textureCount
+                    << '\n';
+            }
+
+            std::cout
+                << std::right
+                << "\nValid submesh references: "
+                << validReferences
+                << " / "
+                << units.size()
+                << '\n';
+
+            if (validReferences != units.size())
+            {
+                std::cout
+                    << "WARNING: One or more texture units "
+                    << "reference an invalid submesh.\n";
+            }
+        }
     }
 
     int runSkinInspector(
@@ -778,6 +934,37 @@ namespace wow::tools
             << "========================================\n"
             << "SKIN submesh parsing: PASSED\n"
             << "========================================\n";
+
+        const auto textureUnitResult =
+            formats::skin::SkinTextureUnitParser::parse(
+                file.data(),
+                header.textureUnits);
+
+        if (!textureUnitResult)
+        {
+            printError(textureUnitResult.error());
+
+            std::cerr
+                << "Error offset is relative to the "
+                << "beginning of the SKIN file.\n"
+                << "SKIN texture unit parsing: FAILED\n";
+
+            return 1;
+        }
+
+        const auto& textureUnits =
+            textureUnitResult.value();
+
+        printTextureUnitInfo(textureUnits);
+
+        std::cout
+            << "========================================\n"
+            << "SKIN texture unit parsing: PASSED\n"
+            << "========================================\n";
+
+        printRenderingRelationships(
+            submeshes,
+            textureUnits);
 
         if (m2Path)
         {
