@@ -13,3 +13,4 @@ CMakeUserPresets.json
 !/resources/test_assets/.gitkeep
 /resources/generated/
 /resources/validation_assets/
+/resources/models/

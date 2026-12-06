@@ -26,6 +26,7 @@ add_executable(wow_asset_tests
     formats/blp/BlpTextureTests.cpp
     formats/blp/BlpDecoderTests.cpp
     formats/tga/TgaWriterTests.cpp
+    formats/m2/M2ContainerParserTests.cpp
 )
 
 target_link_libraries(wow_asset_tests PRIVATE

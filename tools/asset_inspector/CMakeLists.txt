@@ -1,6 +1,7 @@
 add_executable(wow_asset_inspector
     main.cpp
     BlpInventory.cpp
+    M2Inspector.cpp
 )
 
 target_link_libraries(wow_asset_inspector PRIVATE

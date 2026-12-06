@@ -4,6 +4,7 @@
 #include <wow/formats/tga/TgaWriter.h>
 
 #include "BlpInventory.h"
+#include "M2Inspector.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -345,12 +346,18 @@ int main(int argc, char* argv[])
                 std::filesystem::path{ argv[2] }
             );
         }
+        
+        if (command == "--m2-inspect" && argc == 3)
+        {
+            return wow::tools::runM2Inspector(
+                std::filesystem::path{ argv[2] });
+        }
 
         std::cout
             << "Usage:\n"
             << "  wow_asset_inspector\n"
-            << "  wow_asset_inspector "
-            << "--blp-inventory <directory>\n";
+            << "  wow_asset_inspector --blp-inventory <directory>\n"
+            << "  wow_asset_inspector --m2-inspect <file>\n";
 
         return command == "--help" && argc == 2
             ? 0
