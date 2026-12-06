@@ -2,6 +2,7 @@
     assets/Image.cpp
     assets/StaticMesh.cpp
     assembly/M2MeshAssembler.cpp
+    assembly/M2SectionAssembler.cpp
     exporters/ObjWriter.cpp
     io/BinaryFile.cpp
     io/BinaryReader.cpp
@@ -23,6 +24,7 @@
     formats/skin/SkinTextureUnitParser.cpp
     formats/m2/M2MaterialParser.cpp
     formats/m2/M2TextureParser.cpp
+    formats/m2/M2LookupParser.cpp
 )
 
 add_library(wow::assets ALIAS wow_asset_library)

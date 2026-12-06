@@ -8,6 +8,7 @@
 #include "wow/io/BinaryReader.h"
 #include "wow/formats/m2/M2Material.h"
 #include "wow/formats/m2/M2Texture.h"
+#include "wow/formats/m2/M2LookupParser.h"
 
 namespace wow::formats::m2
 {
@@ -138,27 +139,27 @@ namespace wow::formats::m2
                 ArrayInfo{header.nameDescriptor, 1, "name"},
                 ArrayInfo{header.globalSequences, 4, "globalSequences"},
                 ArrayInfo{header.animations, 64, "animations"},
-                ArrayInfo{header.animationLookup, 2, "animationLookup"},
+                ArrayInfo{header.animationLookup, M2LookupRecordSize, "animationLookup"},
                 ArrayInfo{header.bones, 88, "bones"},
-                ArrayInfo{header.keyBoneLookup, 2, "keyBoneLookup"},
+                ArrayInfo{header.keyBoneLookup, M2LookupRecordSize, "keyBoneLookup"},
                 ArrayInfo{header.vertices, 48, "vertices"},
                 ArrayInfo{header.colors, 40, "colors"},
                 ArrayInfo{header.textures, M2TextureRecordSize, "textures"},
                 ArrayInfo{header.textureWeights, 20, "textureWeights"},
                 ArrayInfo{header.textureTransforms, 60, "textureTransforms"},
-                ArrayInfo{header.replaceableTextureLookup, 2, "replaceableTextureLookup"},
+                ArrayInfo{header.replaceableTextureLookup, M2LookupRecordSize, "replaceableTextureLookup"},
                 ArrayInfo{header.materials, M2MaterialRecordSize, "materials"},
-                ArrayInfo{header.boneLookup, 2, "boneLookup"},
-                ArrayInfo{header.textureLookup, 2, "textureLookup"},
-                ArrayInfo{header.textureCoordinateLookup, 2, "textureCoordinateLookup"},
-                ArrayInfo{header.textureWeightLookup, 2, "textureWeightLookup"},
-                ArrayInfo{header.textureTransformLookup, 2, "textureTransformLookup"},
+                ArrayInfo{header.boneLookup, M2LookupRecordSize, "boneLookup"},
+                ArrayInfo{header.textureLookup, M2LookupRecordSize, "textureLookup"},
+                ArrayInfo{header.textureCoordinateLookup, M2LookupRecordSize, "textureCoordinateLookup"},
+                ArrayInfo{header.textureWeightLookup, M2LookupRecordSize, "textureWeightLookup"},
+                ArrayInfo{header.textureTransformLookup, M2LookupRecordSize, "textureTransformLookup"},
                 ArrayInfo{header.collisionIndices, 2, "collisionIndices"},
                 ArrayInfo{header.collisionVertices, 12, "collisionVertices"},
                 ArrayInfo{header.collisionNormals, 12, "collisionNormals"},
                 ArrayInfo{header.attachments, 40, "attachments"},
-                ArrayInfo{header.attachmentLookup, 2, "attachmentLookup"},
-                ArrayInfo{header.cameraLookup, 2, "cameraLookup"},
+                ArrayInfo{header.attachmentLookup, M2LookupRecordSize, "attachmentLookup"},
+                ArrayInfo{header.cameraLookup, M2LookupRecordSize, "cameraLookup"},
 
                 // Minimum range validation only.
                 // Exact record sizes will be introduced

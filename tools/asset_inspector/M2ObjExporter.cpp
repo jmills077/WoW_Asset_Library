@@ -2,19 +2,22 @@
 
 #include <iomanip>
 #include <iostream>
+#include <span>
+#include <cstdint>
+#include <cstddef>
 
 #include "wow/core/Error.h"
 #include "wow/io/BinaryFile.h"
-
 #include "wow/formats/m2/M2ContainerParser.h"
 #include "wow/formats/m2/M2HeaderParser.h"
 #include "wow/formats/m2/M2VertexParser.h"
-
 #include "wow/formats/skin/SkinHeaderParser.h"
 #include "wow/formats/skin/SkinTopologyParser.h"
-
 #include "wow/assembly/M2MeshAssembler.h"
 #include "wow/exporters/ObjWriter.h"
+#include "wow/assets/MeshSection.h"
+#include "wow/assembly/M2SectionAssembler.h"
+#include "wow/formats/skin/SkinSubmeshParser.h"
 
 namespace wow::tools
 {
@@ -111,6 +114,76 @@ namespace wow::tools
                 << "\nExact bounding box match: "
                 << (bounds == nativeBounds
                     ? "Yes" : "No")
+                << '\n';
+        }
+
+        void printSectionInfo(
+            std::span<const assets::MeshSection> sections,
+            std::size_t totalIndexCount)
+        {
+            std::cout
+                << "\n========================================\n"
+                << "Assembled mesh sections\n"
+                << "========================================\n\n";
+
+            std::cout
+                << "Sections: " << sections.size() << "\n\n";
+
+            const auto originalFlags = std::cout.flags();
+
+            std::cout
+                << std::left
+                << std::setw(12) << "Section"
+                << std::setw(16) << "First index"
+                << std::setw(16) << "Index count"
+                << std::setw(16) << "Triangles"
+                << std::setw(16) << "End (exclusive)"
+                << '\n';
+
+            std::cout
+                << "----------------------------------------"
+                << "--------------------------------\n";
+
+            std::uint64_t sectionIndexCount = 0;
+            std::uint64_t sectionTriangleCount = 0;
+
+            for (std::size_t i = 0; i < sections.size(); ++i)
+            {
+                const auto& section = sections[i];
+
+                const auto endIndex =
+                    static_cast<std::uint64_t>(
+                        section.firstIndex) +
+                    section.indexCount;
+
+                std::cout
+                    << std::setw(12) << i
+                    << std::setw(16) << section.firstIndex
+                    << std::setw(16) << section.indexCount
+                    << std::setw(16) << section.triangleCount()
+                    << std::setw(16) << endIndex
+                    << '\n';
+
+                sectionIndexCount += section.indexCount;
+                sectionTriangleCount += section.triangleCount();
+            }
+
+            std::cout.flags(originalFlags);
+
+            std::cout
+                << "\nMesh index count:          "
+                << totalIndexCount
+                << "\nSummed section indices:    "
+                << sectionIndexCount
+                << "\nSummed section triangles:  "
+                << sectionTriangleCount
+                << '\n';
+
+            std::cout
+                << "Section index sum matches: "
+                << (sectionIndexCount == totalIndexCount
+                    ? "Yes"
+                    : "No")
                 << '\n';
         }
     }
@@ -250,6 +323,29 @@ namespace wow::tools
             << topology.triangleCount() << '\n'
             << "SKIN parsing: PASSED\n";
 
+        auto submeshResult =
+            formats::skin::SkinSubmeshParser::parse(
+                skinFile.data(),
+                skinHeaderResult.value().submeshes);
+
+        if (!submeshResult)
+        {
+            reportFailure(
+                "SKIN submesh parsing",
+                submeshResult.error());
+
+            return 1;
+        }
+
+        const auto& submeshes = submeshResult.value();
+
+        std::cout
+            << "SKIN submeshes: " << submeshes.size()
+            << '\n';
+
+        std::cout
+            << "SKIN submesh parsing: PASSED\n";
+
         std::cout << "\nAssembling mesh...\n";
 
         const auto meshResult =
@@ -272,6 +368,33 @@ namespace wow::tools
             header.boundingBox);
 
         std::cout << "\nMesh assembly: PASSED\n";
+
+        std::cout << "\nAssembling mesh sections...\n";
+
+        auto sectionResult =
+            assembly::M2SectionAssembler::assemble(
+                mesh,
+                submeshes);
+
+        if (!sectionResult)
+        {
+            reportFailure(
+                "Mesh section assembly",
+                sectionResult.error());
+
+            return 1;
+        }
+
+        const auto& sections = sectionResult.value();
+
+        printSectionInfo(
+            sections,
+            mesh.indexCount());
+
+        std::cout
+            << "\n========================================\n"
+            << "Mesh section assembly: PASSED\n"
+            << "========================================\n";
 
         std::cout
             << "\n========================================\n"

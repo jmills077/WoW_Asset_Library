@@ -16,7 +16,9 @@ FetchContent_MakeAvailable(googletest)
 add_executable(wow_asset_tests
     assets/StaticMeshTests.cpp
     assets/ImageTests.cpp
+    assets/MeshSectionTests.cpp
     assembly/M2MeshAssemblerTests.cpp
+    assembly/M2SectionAssemblerTests.cpp
     exporters/ObjWriterTests.cpp
     core/ResultTests.cpp
     io/BinaryFileTests.cpp
@@ -39,6 +41,7 @@ add_executable(wow_asset_tests
     formats/skin/SkinTextureUnitParserTests.cpp
     formats/m2/M2MaterialParserTests.cpp
     formats/m2/M2TextureParserTests.cpp
+    formats/m2/M2LookupParserTests.cpp
 )
 
 target_link_libraries(wow_asset_tests PRIVATE

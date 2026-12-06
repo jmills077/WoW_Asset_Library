@@ -10,6 +10,7 @@
 #include <limits>
 #include <locale>
 #include <vector>
+#include <string_view>
 
 #include "wow/core/Error.h"
 #include "wow/io/BinaryFile.h"
@@ -24,6 +25,7 @@
 #include "wow/formats/m2/M2MaterialParser.h"
 #include "wow/formats/m2/M2Texture.h"
 #include "wow/formats/m2/M2TextureParser.h"
+#include "wow/formats/m2/M2LookupParser.h"
 
 namespace wow::tools
 {
@@ -797,6 +799,181 @@ namespace wow::tools
             std::cout.flags(oldFlags);
             std::cout.fill(oldFill);
         }
+
+        bool inspectLookup(
+            std::string_view name,
+            std::span<const std::byte> modelData,
+            const formats::m2::M2Array& descriptor)
+        {
+            const auto result =
+                formats::m2::M2LookupParser::parse(
+                    modelData,
+                    descriptor);
+
+            std::cout
+                << name << '\n'
+                << "----------------------------------------\n"
+
+                << "Count:  "
+                << descriptor.count << '\n'
+
+                << "Offset: "
+                << descriptor.offset << '\n';
+
+            if (!result)
+            {
+                printError(result.error());
+
+                std::cerr
+                    << "Failed to decode lookup: "
+                    << name << '\n';
+
+                return false;
+            }
+
+            const auto& entries = result.value();
+
+            if (entries.empty())
+            {
+                std::cout << "Entries: (Empty)\n\n";
+
+                return true;
+            }
+
+            const auto oldFlags = std::cout.flags();
+            const auto oldFill = std::cout.fill();
+
+            std::cout
+                << "\n"
+                << std::left
+                << std::setw(12) << "Index"
+                << std::setw(12) << "Decimal"
+                << "Hexadecimal\n";
+
+            for (std::size_t i = 0; i < entries.size(); ++i)
+            {
+                std::cout
+                    << std::dec
+                    << std::left
+                    << std::setw(12) << i
+                    << std::setw(12) << entries[i]
+
+                    << "0x"
+                    << std::right
+                    << std::hex
+                    << std::setw(4)
+                    << std::setfill('0')
+                    << entries[i]
+
+                    << std::setfill(' ')
+                    << '\n';
+            }
+
+            std::cout.flags(oldFlags);
+            std::cout.fill(oldFill);
+
+            std::cout << '\n';
+
+            return true;
+        }
+
+        bool inspectLookups(
+            std::span<const std::byte> modelData,
+            const formats::m2::M2Header& header)
+        {
+            struct LookupInfo
+            {
+                std::string_view name;
+
+                const formats::m2::M2Array& descriptor;
+            };
+
+            const LookupInfo lookups[] =
+            {
+                {
+                    "Animation lookup",
+                    header.animationLookup
+                },
+                {
+                    "Key bone lookup",
+                    header.keyBoneLookup
+                },
+                {
+                    "Replaceable texture lookup",
+                    header.replaceableTextureLookup
+                },
+                {
+                    "Bone lookup",
+                    header.boneLookup
+                },
+                {
+                    "Texture lookup",
+                    header.textureLookup
+                },
+                {
+                    "Texture coordinate lookup",
+                    header.textureCoordinateLookup
+                },
+                {
+                    "Texture weight lookup",
+                    header.textureWeightLookup
+                },
+                {
+                    "Texture transform lookup",
+                    header.textureTransformLookup
+                },
+                {
+                    "Attachment lookup",
+                    header.attachmentLookup
+                },
+                {
+                    "Camera lookup",
+                    header.cameraLookup
+                }
+            };
+
+            std::cout
+                << "\n========================================\n"
+                << "M2 decoded lookup tables\n"
+                << "========================================\n\n";
+
+            std::size_t successfulLookups = 0;
+            std::size_t failedLookups = 0;
+            std::size_t totalEntries = 0;
+
+            for (const auto& lookup : lookups)
+            {
+                if (inspectLookup(
+                    lookup.name,
+                    modelData,
+                    lookup.descriptor))
+                {
+                    ++successfulLookups;
+
+                    totalEntries += lookup.descriptor.count;
+                }
+                else
+                {
+                    ++failedLookups;
+                }
+            }
+
+            std::cout
+                << "========================================\n"
+                << "M2 lookup summary\n"
+                << "========================================\n"
+
+                << "Successful lookups: "
+                << successfulLookups << '\n'
+
+                << "Failed lookups:     "
+                << failedLookups << '\n'
+
+                << "Total entries:      "
+                << totalEntries << "\n\n";
+
+            return failedLookups == 0;
+        }
     }
 
     int runM2Inspector(
@@ -956,6 +1133,23 @@ namespace wow::tools
         printTextureReferences(
             textures,
             container.textureFileIds());
+
+        if (!inspectLookups(
+            container.modelData(),
+            header))
+        {
+            std::cerr
+                << "Error offsets are relative to the "
+                << "beginning of the MD20 payload.\n"
+                << "M2 lookup parsing: FAILED\n";
+
+            return 1;
+        }
+
+        std::cout
+            << "========================================\n"
+            << "M2 lookup parsing: PASSED\n"
+            << "========================================\n";
 
         auto csvPath = path;
 
