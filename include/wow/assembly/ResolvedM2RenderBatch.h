@@ -1,0 +1,64 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+
+#include "wow/assets/RenderBatch.h"
+#include "wow/assembly/M2MaterialResolver.h"
+#include "wow/assembly/M2ShaderSelection.h"
+#include "wow/assembly/M2VertexCoordinateLayout.h"
+#include "wow/assembly/M2PixelShaderTraits.h"
+#include "wow/assembly/M2TextureBindingResolution.h"
+
+namespace wow::assembly
+{
+    struct ResolvedM2RenderBatch
+    {
+        assets::RenderBatch batch{};
+
+        std::size_t nativeBatchIndex = 0;
+
+        ResolvedM2Material resolvedMaterial{};
+
+        M2ShaderSelection shaderSelection{};
+        M2VertexCoordinateLayout coordinateLayout{};
+        M2PixelShaderTraits pixelTraits{};
+
+        M2TextureBindingResolution textureResolution{};
+
+        [[nodiscard]]
+        const formats::skin::SkinTextureUnit&
+            nativeTextureUnit() const noexcept
+        {
+            return textureResolution.nativeTextureUnit;
+        }
+
+        [[nodiscard]]
+        std::uint16_t nativeMaterialIndex() const noexcept
+        {
+            return nativeTextureUnit().materialIndex;
+        }
+
+        [[nodiscard]]
+        std::int8_t priority() const noexcept
+        {
+            return nativeTextureUnit().priority;
+        }
+
+        [[nodiscard]]
+        std::uint16_t materialLayer() const noexcept
+        {
+            return nativeTextureUnit().materialLayer;
+        }
+
+        [[nodiscard]]
+        bool isFullyResolved() const noexcept
+        {
+            return resolvedMaterial.isFullyResolved() &&
+                shaderSelection.isRecognized() &&
+                coordinateLayout.isRecognized() &&
+                pixelTraits.isRecognized() &&
+                textureResolution.isFullyResolved();
+        }
+    };
+}
