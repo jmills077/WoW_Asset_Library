@@ -5,6 +5,7 @@
     assembly/M2SectionAssembler.cpp
     assembly/M2MaterialResolver.cpp
     assembly/M2TextureResolver.cpp
+    assembly/M2ShaderResolver.cpp
     exporters/ObjWriter.cpp
     io/BinaryFile.cpp
     io/BinaryReader.cpp

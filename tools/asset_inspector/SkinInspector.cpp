@@ -26,6 +26,8 @@
 #include "wow/formats/m2/M2HeaderParser.h"
 #include "wow/formats/skin/SkinTextureUnit.h"
 #include "wow/formats/skin/SkinTextureUnitParser.h"
+#include "wow/assembly/M2ShaderResolver.h"
+#include "wow/assembly/M2ShaderNames.h"
 
 namespace wow::tools
 {
@@ -827,6 +829,155 @@ namespace wow::tools
                     << "reference an invalid submesh.\n";
             }
         }
+
+        void printResolvedShaderInfo(
+            std::span<const formats::skin::SkinTextureUnit> textureUnits)
+        {
+            std::cout << "\nResolved Shader Information\n";
+            std::cout << "---------------------------\n";
+
+            std::size_t recognizedCount = 0;
+            std::size_t unknownCount = 0;
+
+            std::size_t bitEncodedCount = 0;
+            std::size_t tableEncodedCount = 0;
+
+            const auto originalFlags = std::cout.flags();
+            const auto originalFill = std::cout.fill();
+
+            for (std::size_t i = 0; i < textureUnits.size(); ++i)
+            {
+                const auto& textureUnit = textureUnits[i];
+
+                const auto selection =
+                    assembly::M2ShaderResolver::resolve(
+                        textureUnit.textureCount,
+                        textureUnit.shaderId);
+
+                std::cout << "\nBatch " << i << ":\n";
+
+                std::cout
+                    << "  Skin section index: "
+                    << textureUnit.skinSectionIndex << '\n';
+
+                std::cout
+                    << "  Material index:     "
+                    << textureUnit.materialIndex << '\n';
+
+                std::cout
+                    << "  Texture count:      "
+                    << selection.textureCount << '\n';
+
+                std::cout
+                    << "  Native shader ID:   "
+                    << selection.nativeShaderId
+                    << " (0x"
+                    << std::hex
+                    << std::uppercase
+                    << std::setw(4)
+                    << std::setfill('0')
+                    << selection.nativeShaderId
+                    << ")\n";
+
+                std::cout.flags(originalFlags);
+                std::cout.fill(originalFill);
+
+                if (selection.isTableEncoded())
+                {
+                    ++tableEncodedCount;
+
+                    std::cout
+                        << "  Encoding:           Table indexed\n";
+
+                    std::cout
+                        << "  Table index:        "
+                        << (selection.nativeShaderId &
+                            assembly::M2ShaderTableIndexMask)
+                        << '\n';
+                }
+                else
+                {
+                    ++bitEncodedCount;
+
+                    std::cout
+                        << "  Encoding:           Bit encoded\n";
+                }
+
+                std::cout
+                    << "  Vertex shader:      "
+                    << assembly::vertexShaderName(
+                        selection.vertexShader)
+                    << '\n';
+
+                std::cout
+                    << "  Vertex shader ID:   "
+                    << static_cast<unsigned int>(
+                        selection.vertexShader)
+                    << '\n';
+
+                std::cout
+                    << "  Pixel shader:       "
+                    << assembly::pixelShaderName(
+                        selection.pixelShader)
+                    << '\n';
+
+                std::cout
+                    << "  Pixel shader ID:    "
+                    << static_cast<unsigned int>(
+                        selection.pixelShader)
+                    << '\n';
+
+                if (selection.isRecognized())
+                {
+                    ++recognizedCount;
+
+                    std::cout
+                        << "  Resolution status:  Recognized\n";
+                }
+                else
+                {
+                    ++unknownCount;
+
+                    std::cout
+                        << "  Resolution status:  Unrecognized\n";
+                }
+            }
+
+            std::cout << "\nShader Resolution Summary\n";
+            std::cout << "-------------------------\n";
+
+            std::cout
+                << "Total rendering batches:  "
+                << textureUnits.size() << '\n';
+
+            std::cout
+                << "Recognized shaders:       "
+                << recognizedCount << '\n';
+
+            std::cout
+                << "Unrecognized shaders:     "
+                << unknownCount << '\n';
+
+            std::cout
+                << "Bit-encoded shaders:      "
+                << bitEncodedCount << '\n';
+
+            std::cout
+                << "Table-encoded shaders:    "
+                << tableEncodedCount << '\n';
+
+            std::cout
+                << "Shader resolution:        "
+                << (textureUnits.empty()
+                    ? "NO BATCHES"
+                    : unknownCount == 0
+                    ? "COMPLETE"
+                    : "PARTIAL")
+                << '\n';
+
+            std::cout.flags(originalFlags);
+            std::cout.fill(originalFill);
+        }
     }
 
     int runSkinInspector(
@@ -956,6 +1107,7 @@ namespace wow::tools
             textureUnitResult.value();
 
         printTextureUnitInfo(textureUnits);
+        printResolvedShaderInfo(textureUnitResult.value());
 
         std::cout
             << "========================================\n"
