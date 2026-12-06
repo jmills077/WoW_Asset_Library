@@ -20,6 +20,8 @@
 #include "wow/formats/m2/M2HeaderParser.h"
 #include "wow/formats/m2/M2Vertex.h"
 #include "wow/formats/m2/M2VertexParser.h"
+#include "wow/formats/m2/M2Material.h"
+#include "wow/formats/m2/M2MaterialParser.h"
 
 namespace wow::tools
 {
@@ -576,6 +578,53 @@ namespace wow::tools
 
             return core::Result<void>::success();
         }
+
+        void printMaterialInfo(
+            std::span<const formats::m2::M2Material> materials)
+        {
+            std::cout
+                << "\n========================================\n"
+                << "M2 decoded materials\n"
+                << "========================================\n\n"
+                << "Decoded materials: "
+                << materials.size() << "\n\n";
+
+            const auto oldFlags = std::cout.flags();
+            const auto oldFill = std::cout.fill();
+
+            for (std::size_t i = 0; i < materials.size(); ++i)
+            {
+                const auto& material = materials[i];
+
+                std::cout
+                    << std::dec
+                    << "Material index: " << i << '\n'
+
+                    << "Flags:          "
+                    << material.flags
+                    << " (0x"
+                    << std::hex
+                    << std::setw(4)
+                    << std::setfill('0')
+                    << material.flags
+                    << std::dec
+                    << std::setfill(' ')
+                    << ")\n"
+
+                    << "Blending mode:  "
+                    << material.blendingMode
+                    << "\n\n";
+
+                if (i + 1 < materials.size())
+                {
+                    std::cout
+                        << "----------------------------------------\n\n";
+                }
+            }
+
+            std::cout.flags(oldFlags);
+            std::cout.fill(oldFill);
+        }
     }
 
     int runM2Inspector(
@@ -678,6 +727,32 @@ namespace wow::tools
         std::cout
             << "\n========================================\n"
             << "Vertex parsing: PASSED\n"
+            << "========================================\n";
+
+        const auto materialResult =
+            formats::m2::M2MaterialParser::parse(
+                container.modelData(),
+                header.materials);
+
+        if (!materialResult)
+        {
+            printError(materialResult.error());
+
+            std::cerr
+                << "Error offset is relative to the "
+                << "beginning of the MD20 payload.\n"
+                << "M2 material parsing: FAILED\n";
+
+            return 1;
+        }
+
+        const auto& materials = materialResult.value();
+
+        printMaterialInfo(materials);
+
+        std::cout
+            << "========================================\n"
+            << "M2 material parsing: PASSED\n"
             << "========================================\n";
 
         auto csvPath = path;

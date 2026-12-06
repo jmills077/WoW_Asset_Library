@@ -6,6 +6,7 @@
 
 #include "wow/core/ErrorCode.h"
 #include "wow/io/BinaryReader.h"
+#include "wow/formats/m2/M2Material.h"
 
 namespace wow::formats::m2
 {
@@ -145,7 +146,7 @@ namespace wow::formats::m2
                 ArrayInfo{header.textureWeights, 20, "textureWeights"},
                 ArrayInfo{header.textureTransforms, 60, "textureTransforms"},
                 ArrayInfo{header.replaceableTextureLookup, 2, "replaceableTextureLookup"},
-                ArrayInfo{header.materials, 4, "materials"},
+                ArrayInfo{header.materials, M2MaterialRecordSize, "materials"},
                 ArrayInfo{header.boneLookup, 2, "boneLookup"},
                 ArrayInfo{header.textureLookup, 2, "textureLookup"},
                 ArrayInfo{header.textureCoordinateLookup, 2, "textureCoordinateLookup"},

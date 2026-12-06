@@ -21,6 +21,7 @@
     formats/skin/SkinTopologyParser.cpp
     formats/skin/SkinSubmeshParser.cpp
     formats/skin/SkinTextureUnitParser.cpp
+    formats/m2/M2MaterialParser.cpp
 )
 
 add_library(wow::assets ALIAS wow_asset_library)
