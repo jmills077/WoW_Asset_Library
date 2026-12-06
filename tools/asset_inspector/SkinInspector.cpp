@@ -28,6 +28,8 @@
 #include "wow/formats/skin/SkinTextureUnitParser.h"
 #include "wow/assembly/M2ShaderResolver.h"
 #include "wow/assembly/M2ShaderNames.h"
+#include "wow/assembly/M2VertexCoordinateResolver.h"
+#include "wow/assets/TextureCoordinateBinding.h"
 
 namespace wow::tools
 {
@@ -830,6 +832,100 @@ namespace wow::tools
             }
         }
 
+        constexpr std::string_view coordinateSourceName(
+            assets::TextureCoordinateSource source) noexcept
+        {
+            using Source = assets::TextureCoordinateSource;
+
+            switch (source)
+            {
+            case Source::ConstantZero:
+                return "Constant zero";
+
+            case Source::UV0:
+                return "UV0";
+
+            case Source::UV1:
+                return "UV1";
+
+            case Source::Environment:
+                return "Environment";
+
+            default:
+                return "Unknown";
+            }
+        }
+
+        constexpr std::string_view textureTransformSlotName(
+            assets::TextureTransformSlot slot) noexcept
+        {
+            using Slot = assets::TextureTransformSlot;
+
+            switch (slot)
+            {
+            case Slot::None:
+                return "None";
+
+            case Slot::First:
+                return "First";
+
+            case Slot::Second:
+                return "Second";
+
+            default:
+                return "Unknown";
+            }
+        }
+
+        void printVertexCoordinateLayout(
+            const assembly::M2VertexCoordinateLayout& layout)
+        {
+            std::cout << "\n  Vertex coordinate layout:\n";
+
+            for (std::size_t i = 0;
+                i < layout.coordinates.size();
+                ++i)
+            {
+                const auto& coordinate = layout.coordinates[i];
+
+                std::cout
+                    << "    Output " << i << ":\n";
+
+                std::cout
+                    << "      Source:         "
+                    << coordinateSourceName(coordinate.source)
+                    << '\n';
+
+                std::cout
+                    << "      Transform slot: "
+                    << textureTransformSlotName(
+                        coordinate.transformSlot)
+                    << '\n';
+            }
+
+            std::cout
+                << "    Environment mapping: "
+                << (layout.usesEnvironmentMapping() ? "Yes" : "No")
+                << '\n';
+
+            std::cout
+                << "    Texture transforms:  "
+                << (layout.usesTextureTransforms() ? "Yes" : "No")
+                << '\n';
+
+            std::cout
+                << "    Edge fade:           "
+                << (layout.edgeFade ? "Yes" : "No")
+                << '\n';
+
+            std::cout
+                << "    Resolution status:   "
+                << (layout.isRecognized()
+                    ? "Recognized"
+                    : "Unrecognized")
+                << '\n';
+        }
+
         void printResolvedShaderInfo(
             std::span<const formats::skin::SkinTextureUnit> textureUnits)
         {
@@ -842,6 +938,13 @@ namespace wow::tools
             std::size_t bitEncodedCount = 0;
             std::size_t tableEncodedCount = 0;
 
+            std::size_t recognizedLayoutCount = 0;
+            std::size_t unknownLayoutCount = 0;
+
+            std::size_t environmentMappingCount = 0;
+            std::size_t textureTransformCount = 0;
+            std::size_t edgeFadeCount = 0;
+
             const auto originalFlags = std::cout.flags();
             const auto originalFill = std::cout.fill();
 
@@ -853,6 +956,10 @@ namespace wow::tools
                     assembly::M2ShaderResolver::resolve(
                         textureUnit.textureCount,
                         textureUnit.shaderId);
+
+                const auto coordinateLayout =
+                    assembly::M2VertexCoordinateResolver::resolve(
+                        selection.vertexShader);
 
                 std::cout << "\nBatch " << i << ":\n";
 
@@ -941,6 +1048,32 @@ namespace wow::tools
                     std::cout
                         << "  Resolution status:  Unrecognized\n";
                 }
+
+                printVertexCoordinateLayout(coordinateLayout);
+
+                if (coordinateLayout.isRecognized())
+                {
+                    ++recognizedLayoutCount;
+
+                    if (coordinateLayout.usesEnvironmentMapping())
+                    {
+                        ++environmentMappingCount;
+                    }
+
+                    if (coordinateLayout.usesTextureTransforms())
+                    {
+                        ++textureTransformCount;
+                    }
+
+                    if (coordinateLayout.edgeFade)
+                    {
+                        ++edgeFadeCount;
+                    }
+                }
+                else
+                {
+                    ++unknownLayoutCount;
+                }
             }
 
             std::cout << "\nShader Resolution Summary\n";
@@ -977,6 +1110,42 @@ namespace wow::tools
 
             std::cout.flags(originalFlags);
             std::cout.fill(originalFill);
+
+            std::cout << "\nVertex Coordinate Resolution Summary\n";
+            std::cout << "------------------------------------\n";
+
+            std::cout
+                << "Total rendering batches:       "
+                << textureUnits.size() << '\n';
+
+            std::cout
+                << "Recognized coordinate layouts: "
+                << recognizedLayoutCount << '\n';
+
+            std::cout
+                << "Unknown coordinate layouts:    "
+                << unknownLayoutCount << '\n';
+
+            std::cout
+                << "Batches with environment maps:  "
+                << environmentMappingCount << '\n';
+
+            std::cout
+                << "Batches using transform slots: "
+                << textureTransformCount << '\n';
+
+            std::cout
+                << "Batches with edge fade:         "
+                << edgeFadeCount << '\n';
+
+            std::cout
+                << "Coordinate resolution:         "
+                << (textureUnits.empty()
+                    ? "NO BATCHES"
+                    : unknownLayoutCount == 0
+                    ? "COMPLETE"
+                    : "PARTIAL")
+                << '\n';
         }
     }
 
