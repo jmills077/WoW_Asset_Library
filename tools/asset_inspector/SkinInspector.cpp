@@ -30,6 +30,8 @@
 #include "wow/assembly/M2ShaderNames.h"
 #include "wow/assembly/M2VertexCoordinateResolver.h"
 #include "wow/assets/TextureCoordinateBinding.h"
+#include "wow/assembly/M2PixelShaderTraitsResolver.h"
+#include "wow/assembly/M2ShaderDependencies.h"
 
 namespace wow::tools
 {
@@ -926,6 +928,189 @@ namespace wow::tools
                 << '\n';
         }
 
+        void printShaderDependencies(
+            std::string_view name,
+            const assembly::M2ShaderDependencies& dependencies)
+        {
+            std::cout << "    " << name << ":\n";
+
+            if (dependencies.empty())
+            {
+                std::cout << "      None\n";
+                return;
+            }
+
+            for (std::size_t i = 0;
+                i < assembly::M2PixelTextureSlotCount;
+                ++i)
+            {
+                if (!dependencies.usesTexture(i))
+                {
+                    continue;
+                }
+
+                std::cout
+                    << "      Texture slot " << i << ": ";
+
+                const bool usesRgb =
+                    dependencies.usesTextureRgb(i);
+
+                const bool usesAlpha =
+                    dependencies.usesTextureAlpha(i);
+
+                if (usesRgb && usesAlpha)
+                {
+                    std::cout << "RGB + Alpha";
+                }
+                else if (usesRgb)
+                {
+                    std::cout << "RGB";
+                }
+                else
+                {
+                    std::cout << "Alpha";
+                }
+
+                std::cout << '\n';
+            }
+
+            for (std::size_t i = 0;
+                i < assembly::M2TextureWeightSlotCount;
+                ++i)
+            {
+                if (dependencies.usesTextureWeight(i))
+                {
+                    std::cout
+                        << "      Texture weight slot "
+                        << i << '\n';
+                }
+            }
+        }
+
+        void printPixelShaderTraits(
+            const assembly::M2PixelShaderTraits& traits,
+            const assembly::M2VertexCoordinateLayout& layout,
+            std::size_t declaredTextureCount)
+        {
+            std::cout << "\n  Pixel shader traits:\n";
+
+            std::cout
+                << "    Resolution status: "
+                << (traits.isRecognized()
+                    ? "Recognized"
+                    : "Unrecognized")
+                << '\n';
+
+            if (!traits.isRecognized())
+            {
+                return;
+            }
+
+            std::cout
+                << "    Supports alpha discard: "
+                << (traits.canDiscard ? "Yes" : "No")
+                << '\n';
+
+            std::cout
+                << "    Calculates discard alpha: "
+                << (traits.calculatesDiscardAlpha() ? "Yes" : "No")
+                << '\n';
+
+            std::cout
+                << "    Calculates specular: "
+                << (traits.calculatesSpecular() ? "Yes" : "No")
+                << '\n';
+
+            std::cout
+                << "    Specular applied in preview: No\n";
+
+            std::cout << '\n';
+
+            printShaderDependencies(
+                "Diffuse dependencies",
+                traits.diffuse);
+
+            printShaderDependencies(
+                "Discard alpha dependencies",
+                traits.discardAlpha);
+
+            printShaderDependencies(
+                "Specular dependencies",
+                traits.specular);
+
+            printShaderDependencies(
+                "All calculation dependencies",
+                traits.allCalculationDependencies());
+
+            printShaderDependencies(
+                "Potential preview dependencies",
+                traits.previewDependencies());
+
+            std::cout << "\n    Texture sampling relationships:\n";
+
+            const auto dependencies =
+                traits.allCalculationDependencies();
+
+            const auto previewDependencies =
+                traits.previewDependencies();
+
+            for (std::size_t i = 0;
+                i < traits.coordinateOutputs.size();
+                ++i)
+            {
+                std::cout
+                    << "      Texture slot " << i << ":\n";
+
+                std::cout
+                    << "        Declared by batch: "
+                    << (i < declaredTextureCount ? "Yes" : "No")
+                    << '\n';
+
+                std::cout
+                    << "        Used by calculations: "
+                    << (dependencies.usesTexture(i) ? "Yes" : "No")
+                    << '\n';
+
+                std::cout
+                    << "        Potential preview usage: "
+                    << (previewDependencies.usesTexture(i)
+                        ? "Yes"
+                        : "No")
+                    << '\n';
+
+                const auto output =
+                    traits.coordinateOutputs[i];
+
+                std::cout
+                    << "        Coordinate output: "
+                    << static_cast<unsigned int>(output)
+                    << '\n';
+
+                if (!layout.isRecognized() ||
+                    output >= layout.coordinates.size())
+                {
+                    std::cout
+                        << "        Coordinate source: Unknown\n";
+
+                    continue;
+                }
+
+                const auto& coordinate =
+                    layout.coordinates[output];
+
+                std::cout
+                    << "        Coordinate source: "
+                    << coordinateSourceName(coordinate.source)
+                    << '\n';
+
+                std::cout
+                    << "        Transform slot: "
+                    << textureTransformSlotName(
+                        coordinate.transformSlot)
+                    << '\n';
+            }
+        }
+
         void printResolvedShaderInfo(
             std::span<const formats::skin::SkinTextureUnit> textureUnits)
         {
@@ -944,6 +1129,15 @@ namespace wow::tools
             std::size_t environmentMappingCount = 0;
             std::size_t textureTransformCount = 0;
             std::size_t edgeFadeCount = 0;
+
+            std::size_t recognizedTraitsCount = 0;
+            std::size_t unknownTraitsCount = 0;
+
+            std::size_t alphaDiscardSupportCount = 0;
+            std::size_t specularCalculationCount = 0;
+            std::size_t textureWeightUsageCount = 0;
+            std::size_t coordinateOverrideCount = 0;
+            std::size_t undeclaredTextureDependencyCount = 0;
 
             const auto originalFlags = std::cout.flags();
             const auto originalFill = std::cout.fill();
@@ -1074,6 +1268,74 @@ namespace wow::tools
                 {
                     ++unknownLayoutCount;
                 }
+
+                const auto pixelTraits =
+                    assembly::M2PixelShaderTraitsResolver::resolve(
+                        selection.pixelShader);
+
+                printPixelShaderTraits(
+                    pixelTraits,
+                    coordinateLayout,
+                    textureUnit.textureCount);
+
+                if (pixelTraits.isRecognized())
+                {
+                    ++recognizedTraitsCount;
+
+                    if (pixelTraits.canDiscard)
+                    {
+                        ++alphaDiscardSupportCount;
+                    }
+
+                    if (pixelTraits.calculatesSpecular())
+                    {
+                        ++specularCalculationCount;
+                    }
+
+                    const auto dependencies =
+                        pixelTraits.allCalculationDependencies();
+
+                    if (dependencies.textureWeightMask != 0)
+                    {
+                        ++textureWeightUsageCount;
+                    }
+
+                    constexpr std::array<std::uint8_t, 4>
+                        defaultCoordinates{ 0, 1, 2, 1 };
+
+                    if (pixelTraits.coordinateOutputs !=
+                        defaultCoordinates)
+                    {
+                        ++coordinateOverrideCount;
+                    }
+
+                    bool hasUndeclaredDependency = false;
+
+                    for (std::size_t slot = 0;
+                        slot < assembly::M2PixelTextureSlotCount;
+                        ++slot)
+                    {
+                        if (dependencies.usesTexture(slot) &&
+                            slot >= textureUnit.textureCount)
+                        {
+                            hasUndeclaredDependency = true;
+
+                            std::cout
+                                << "    Warning: Shader references "
+                                << "undeclared texture slot "
+                                << slot << '\n';
+                        }
+                    }
+
+                    if (hasUndeclaredDependency)
+                    {
+                        ++undeclaredTextureDependencyCount;
+                    }
+                }
+                else
+                {
+                    ++unknownTraitsCount;
+                }
             }
 
             std::cout << "\nShader Resolution Summary\n";
@@ -1143,6 +1405,50 @@ namespace wow::tools
                 << (textureUnits.empty()
                     ? "NO BATCHES"
                     : unknownLayoutCount == 0
+                    ? "COMPLETE"
+                    : "PARTIAL")
+                << '\n';
+
+            std::cout << "\nPixel Shader Traits Summary\n";
+            std::cout << "---------------------------\n";
+
+            std::cout
+                << "Total rendering batches:          "
+                << textureUnits.size() << '\n';
+
+            std::cout
+                << "Recognized pixel shader traits:   "
+                << recognizedTraitsCount << '\n';
+
+            std::cout
+                << "Unknown pixel shader traits:      "
+                << unknownTraitsCount << '\n';
+
+            std::cout
+                << "Batches supporting alpha discard: "
+                << alphaDiscardSupportCount << '\n';
+
+            std::cout
+                << "Batches calculating specular:     "
+                << specularCalculationCount << '\n';
+
+            std::cout
+                << "Batches referencing weights:      "
+                << textureWeightUsageCount << '\n';
+
+            std::cout
+                << "Batches overriding coordinates:   "
+                << coordinateOverrideCount << '\n';
+
+            std::cout
+                << "Batches with undeclared textures: "
+                << undeclaredTextureDependencyCount << '\n';
+
+            std::cout
+                << "Pixel shader traits resolution:   "
+                << (textureUnits.empty()
+                    ? "NO BATCHES"
+                    : unknownTraitsCount == 0
                     ? "COMPLETE"
                     : "PARTIAL")
                 << '\n';

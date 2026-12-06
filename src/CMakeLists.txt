@@ -7,6 +7,7 @@
     assembly/M2TextureResolver.cpp
     assembly/M2ShaderResolver.cpp
     assembly/M2VertexCoordinateResolver.cpp
+    assembly/M2PixelShaderTraitsResolver.cpp
     exporters/ObjWriter.cpp
     io/BinaryFile.cpp
     io/BinaryReader.cpp

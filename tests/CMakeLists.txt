@@ -29,6 +29,9 @@ add_executable(wow_asset_tests
     assembly/M2ShaderNamesTests.cpp
     assembly/M2VertexCoordinateLayoutTests.cpp
     assembly/M2VertexCoordinateResolverTests.cpp
+    assembly/M2ShaderDependenciesTests.cpp
+    assembly/M2PixelShaderTraitsTests.cpp
+    assembly/M2PixelShaderTraitsResolverTests.cpp
     exporters/ObjWriterTests.cpp
     core/ResultTests.cpp
     io/BinaryFileTests.cpp
