@@ -1,0 +1,14 @@
+# Visual Studio
+.vs/
+*.user
+
+# Build output
+out/
+build/
+cmake-build-*/
+CMakeUserPresets.json
+
+# Raw WoW test assets
+/resources/test_assets/*
+!/resources/test_assets/.gitkeep
+/resources/generated/

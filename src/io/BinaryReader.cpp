@@ -1,0 +1,142 @@
+#include <wow/io/BinaryReader.h>
+
+namespace wow::io
+{
+    using core::Error;
+    using core::ErrorCode;
+    using core::Result;
+
+    BinaryReader::BinaryReader(
+        std::span<const std::byte> data
+    ) noexcept
+        : m_data(data)
+    {
+    }
+
+    Result<std::span<const std::byte>>
+        BinaryReader::readBytes(std::size_t count)
+    {
+        auto result = readBytesAt(m_position, count);
+
+        if (result)
+        {
+            m_position += count;
+        }
+
+        return result;
+    }
+
+    Result<std::span<const std::byte>>
+        BinaryReader::readBytesAt(
+            std::size_t offset,
+            std::size_t count
+        ) const
+    {
+        if (!contains(offset, count))
+        {
+            return Result<
+                std::span<const std::byte>
+            >::failure(
+                Error{
+                    ErrorCode::OutOfBounds,
+                    "Byte range exceeds binary data.",
+                    offset
+                }
+            );
+        }
+
+        return Result<
+            std::span<const std::byte>
+        >::success(
+            m_data.subspan(offset, count)
+        );
+    }
+
+    Result<void> BinaryReader::seek(
+        std::size_t offset
+    )
+    {
+        if (offset > m_data.size())
+        {
+            return Result<void>::failure(
+                Error{
+                    ErrorCode::OutOfBounds,
+                    "Seek position exceeds binary data.",
+                    offset
+                }
+            );
+        }
+
+        m_position = offset;
+
+        return Result<void>::success();
+    }
+
+    Result<void> BinaryReader::skip(
+        std::size_t count
+    )
+    {
+        if (count > remaining())
+        {
+            return Result<void>::failure(
+                Error{
+                    ErrorCode::OutOfBounds,
+                    "Skip exceeds remaining binary data.",
+                    m_position
+                }
+            );
+        }
+
+        m_position += count;
+
+        return Result<void>::success();
+    }
+
+    Result<BinaryReader> BinaryReader::subReader(
+        std::size_t offset,
+        std::size_t count
+    ) const
+    {
+        auto result = readBytesAt(offset, count);
+
+        if (!result)
+        {
+            return Result<BinaryReader>::failure(
+                result.error()
+            );
+        }
+
+        return Result<BinaryReader>::success(
+            BinaryReader(result.value())
+        );
+    }
+
+    std::size_t BinaryReader::position() const noexcept
+    {
+        return m_position;
+    }
+
+    std::size_t BinaryReader::size() const noexcept
+    {
+        return m_data.size();
+    }
+
+    std::size_t BinaryReader::remaining() const noexcept
+    {
+        return m_data.size() - m_position;
+    }
+
+    bool BinaryReader::eof() const noexcept
+    {
+        return m_position == m_data.size();
+    }
+
+    bool BinaryReader::contains(
+        std::size_t offset,
+        std::size_t count
+    ) const noexcept
+    {
+        return offset <= m_data.size() &&
+            count <= m_data.size() - offset;
+    }
+}

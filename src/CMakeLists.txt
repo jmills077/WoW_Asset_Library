@@ -1,0 +1,20 @@
+﻿add_library(wow_asset_library STATIC
+    io/BinaryFile.cpp
+    io/BinaryReader.cpp
+    assets/Image.cpp
+    codecs/bc/BcDecoder.cpp
+    formats/blp/BlpParser.cpp
+    formats/blp/BlpTexture.cpp
+    formats/blp/BlpDecoder.cpp
+    formats/tga/TgaWriter.cpp
+)
+
+add_library(wow::assets ALIAS wow_asset_library)
+
+target_include_directories(wow_asset_library PUBLIC
+    ${PROJECT_SOURCE_DIR}/include
+)
+
+target_compile_features(wow_asset_library PUBLIC
+    cxx_std_20
+)

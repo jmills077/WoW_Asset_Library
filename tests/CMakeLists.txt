@@ -1,0 +1,36 @@
+include(FetchContent)
+
+# Ensure GoogleTest uses the same MSVC runtime
+# configuration as our project.
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+    googletest
+    GIT_REPOSITORY https://github.com/google/googletest.git
+    GIT_TAG v1.17.0
+    GIT_SHALLOW TRUE
+)
+
+FetchContent_MakeAvailable(googletest)
+
+add_executable(wow_asset_tests
+    core/ResultTests.cpp
+    io/BinaryFileTests.cpp
+    io/BinaryReaderTests.cpp
+    assets/ImageTests.cpp
+    codecs/bc/BcDecoderTests.cpp
+    codecs/bc/BcImageDecoderTests.cpp
+    formats/blp/BlpParserTests.cpp
+    formats/blp/BlpTextureTests.cpp
+    formats/blp/BlpDecoderTests.cpp
+    formats/tga/TgaWriterTests.cpp
+)
+
+target_link_libraries(wow_asset_tests PRIVATE
+    wow::assets
+    GTest::gtest_main
+)
+
+include(GoogleTest)
+
+gtest_discover_tests(wow_asset_tests)
