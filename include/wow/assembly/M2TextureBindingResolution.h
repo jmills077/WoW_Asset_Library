@@ -1,0 +1,83 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+#include "wow/assembly/ResolvedM2TextureBinding.h"
+#include "wow/assembly/M2ShaderDependencies.h"
+#include "wow/formats/skin/SkinTextureUnit.h"
+
+namespace wow::assembly
+{
+    struct M2TextureBindingResolution
+    {
+        formats::skin::SkinTextureUnit nativeTextureUnit{};
+
+        std::vector<ResolvedM2TextureBinding> bindings;
+
+        M2ShaderDependencies allDependencies{};
+        M2ShaderDependencies effectivePreviewDependencies{};
+
+        bool vertexShaderRecognized = false;
+        bool pixelShaderRecognized = false;
+        bool blendModeRecognized = false;
+
+        std::uint8_t undeclaredCalculationTextureMask = 0;
+        std::uint8_t undeclaredPreviewTextureMask = 0;
+
+        [[nodiscard]]
+        std::size_t bindingCount() const noexcept
+        {
+            return bindings.size();
+        }
+
+        [[nodiscard]]
+        bool hasRecognizedShaders() const noexcept
+        {
+            return vertexShaderRecognized &&
+                pixelShaderRecognized;
+        }
+
+        [[nodiscard]]
+        bool hasUndeclaredCalculationTextures() const noexcept
+        {
+            return undeclaredCalculationTextureMask != 0;
+        }
+
+        [[nodiscard]]
+        bool hasUndeclaredPreviewTextures() const noexcept
+        {
+            return undeclaredPreviewTextureMask != 0;
+        }
+
+        [[nodiscard]]
+        bool hasResolvedDeclaredBindings() const noexcept
+        {
+            if (bindings.size() !=
+                nativeTextureUnit.textureCount)
+            {
+                return false;
+            }
+
+            for (const auto& binding : bindings)
+            {
+                if (!binding.isFullyResolved())
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        [[nodiscard]]
+        bool isFullyResolved() const noexcept
+        {
+            return hasRecognizedShaders() &&
+                blendModeRecognized &&
+                !hasUndeclaredCalculationTextures() &&
+                hasResolvedDeclaredBindings();
+        }
+    };
+}

@@ -1,0 +1,27 @@
+#pragma once
+
+#include <cstdint>
+#include <span>
+
+#include "wow/core/Result.h"
+#include "wow/assets/MaterialState.h"
+
+#include "wow/assembly/M2TextureBindingResolution.h"
+#include "wow/assembly/M2VertexCoordinateLayout.h"
+#include "wow/assembly/M2PixelShaderTraits.h"
+
+namespace wow::assembly
+{
+    class M2TextureBindingResolver
+    {
+    public:
+        [[nodiscard]]
+        static core::Result<M2TextureBindingResolution> resolve(
+            const formats::skin::SkinTextureUnit& textureUnit,
+            std::span<const std::uint16_t> textureLookup,
+            std::span<const ResolvedM2Texture> textures,
+            const assets::MaterialState& material,
+            const M2VertexCoordinateLayout& coordinateLayout,
+            const M2PixelShaderTraits& pixelTraits);
+    };
+}

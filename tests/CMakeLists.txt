@@ -21,6 +21,8 @@ add_executable(wow_asset_tests
     assets/TextureReferenceTests.cpp
     assets/TextureSamplerStateTests.cpp
     assets/TextureCoordinateBindingTests.cpp
+    assets/TextureChannelUsageTests.cpp
+    assets/TextureBindingTests.cpp
     assembly/M2MeshAssemblerTests.cpp
     assembly/M2SectionAssemblerTests.cpp
     assembly/M2MaterialResolverTests.cpp
@@ -32,6 +34,7 @@ add_executable(wow_asset_tests
     assembly/M2ShaderDependenciesTests.cpp
     assembly/M2PixelShaderTraitsTests.cpp
     assembly/M2PixelShaderTraitsResolverTests.cpp
+    assembly/M2TextureBindingResolverTests.cpp
     exporters/ObjWriterTests.cpp
     core/ResultTests.cpp
     io/BinaryFileTests.cpp
