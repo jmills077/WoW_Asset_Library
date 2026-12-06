@@ -3,6 +3,8 @@
 #include <wow/formats/blp/BlpDecoder.h>
 #include <wow/formats/tga/TgaWriter.h>
 
+#include "BlpInventory.h"
+
 #include <algorithm>
 #include <cstdint>
 #include <filesystem>
@@ -10,6 +12,7 @@
 #include <iostream>
 #include <system_error>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace
@@ -330,8 +333,30 @@ namespace
     }
 }
 
-int main()
+int main(int argc, char* argv[])
 {
+    if (argc > 1)
+    {
+        const std::string_view command = argv[1];
+
+        if (command == "--blp-inventory" && argc == 3)
+        {
+            return wow::tools::runBlpInventory(
+                std::filesystem::path{ argv[2] }
+            );
+        }
+
+        std::cout
+            << "Usage:\n"
+            << "  wow_asset_inspector\n"
+            << "  wow_asset_inspector "
+            << "--blp-inventory <directory>\n";
+
+        return command == "--help" && argc == 2
+            ? 0
+            : 1;
+    }
+
     std::cout << "WoW Asset Inspector\n";
     std::cout << "-------------------\n\n";
 
