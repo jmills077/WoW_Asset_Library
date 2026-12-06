@@ -17,6 +17,8 @@ add_executable(wow_asset_tests
     core/ResultTests.cpp
     io/BinaryFileTests.cpp
     io/BinaryReaderTests.cpp
+    io/FourCCTests.cpp
+    io/ChunkReaderTests.cpp
     assets/ImageTests.cpp
     codecs/bc/BcDecoderTests.cpp
     codecs/bc/BcImageDecoderTests.cpp

@@ -1,6 +1,7 @@
 ﻿add_library(wow_asset_library STATIC
     io/BinaryFile.cpp
     io/BinaryReader.cpp
+    io/ChunkReader.cpp
     assets/Image.cpp
     codecs/bc/BcDecoder.cpp
     formats/blp/BlpParser.cpp
