@@ -5,11 +5,25 @@
 #include <iomanip>
 #include <iostream>
 #include <string>
+#include <algorithm>
+#include <cstdint>
+#include <fstream>
+#include <locale>
+#include <optional>
+#include <span>
+#include <vector>
 
 #include "wow/core/Error.h"
 #include "wow/io/BinaryFile.h"
 #include "wow/formats/skin/SkinHeader.h"
 #include "wow/formats/skin/SkinHeaderParser.h"
+#include "wow/core/ErrorCode.h"
+
+#include "wow/formats/skin/SkinTopology.h"
+#include "wow/formats/skin/SkinTopologyParser.h"
+
+#include "wow/formats/m2/M2ContainerParser.h"
+#include "wow/formats/m2/M2HeaderParser.h"
 
 namespace wow::tools
 {
@@ -221,10 +235,368 @@ namespace wow::tools
                     << "bone index counts differ.\n";
             }
         }
+
+        bool isIdentityLookup(
+            std::span<const std::uint16_t> lookup)
+        {
+            for (std::size_t i = 0; i < lookup.size(); ++i)
+            {
+                if (lookup[i] != i)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        void printIndexRange(
+            const char* label,
+            std::span<const std::uint16_t> values)
+        {
+            std::cout << label;
+
+            if (values.empty())
+            {
+                std::cout << "Empty\n";
+                return;
+            }
+
+            const auto [minIt, maxIt] =
+                std::minmax_element(
+                    values.begin(),
+                    values.end());
+
+            std::cout
+                << *minIt
+                << " - "
+                << *maxIt
+                << '\n';
+        }
+
+        void printTopologyInfo(
+            const SkinTopology& topology,
+            std::span<const std::uint16_t> resolved)
+        {
+            std::cout
+                << "\n========================================\n"
+                << "SKIN decoded topology\n"
+                << "========================================\n\n";
+
+            std::cout
+                << "Decoded lookup entries: "
+                << topology.vertexLookupCount() << '\n'
+                << "Decoded indices:        "
+                << topology.triangleIndexCount() << '\n'
+                << "Decoded triangles:      "
+                << topology.triangleCount() << '\n'
+                << "Resolved indices:       "
+                << resolved.size() << '\n'
+                << "Identity lookup:        "
+                << (isIdentityLookup(topology.vertexLookup())
+                    ? "Yes" : "No")
+                << '\n';
+
+            std::cout << '\n';
+
+            printIndexRange(
+                "Vertex lookup range:    ",
+                topology.vertexLookup());
+
+            printIndexRange(
+                "Raw index range:        ",
+                topology.triangleIndices());
+
+            printIndexRange(
+                "Resolved index range:   ",
+                resolved);
+
+            const auto raw = topology.triangleIndices();
+
+            const auto previewCount =
+                std::min<std::size_t>(
+                    topology.triangleCount(), 10);
+
+            std::cout << "\nFirst triangles:\n\n";
+
+            std::cout
+                << std::left
+                << std::setw(12) << "Triangle"
+                << std::setw(24) << "Raw indices"
+                << "Resolved M2 indices\n";
+
+            std::cout << std::string(60, '-') << '\n';
+
+            for (std::size_t i = 0;
+                i < previewCount;
+                ++i)
+            {
+                const auto offset = i * 3;
+
+                const auto rawString =
+                    std::to_string(raw[offset]) + ", " +
+                    std::to_string(raw[offset + 1]) + ", " +
+                    std::to_string(raw[offset + 2]);
+
+                const auto resolvedString =
+                    std::to_string(resolved[offset]) + ", " +
+                    std::to_string(resolved[offset + 1]) + ", " +
+                    std::to_string(resolved[offset + 2]);
+
+                std::cout
+                    << std::left
+                    << std::setw(12) << i
+                    << std::setw(24) << rawString
+                    << resolvedString
+                    << '\n';
+            }
+
+            std::cout << std::right;
+        }
+
+        core::Result<void> exportIndexArrayCsv(
+            const std::filesystem::path& outputPath,
+            std::span<const std::uint16_t> values,
+            const char* valueColumnName)
+        {
+            std::ofstream output{
+                outputPath,
+                std::ios::out | std::ios::trunc
+            };
+
+            if (!output)
+            {
+                return core::Result<void>::failure({
+                    core::ErrorCode::FileOpenFailed,
+                    "Failed to open CSV: " +
+                        outputPath.string(),
+                    std::nullopt
+                    });
+            }
+
+            output.imbue(std::locale::classic());
+
+            output
+                << "index,"
+                << valueColumnName
+                << '\n';
+
+            for (std::size_t i = 0; i < values.size(); ++i)
+            {
+                output
+                    << i << ','
+                    << values[i] << '\n';
+            }
+
+            output.close();
+
+            if (!output)
+            {
+                return core::Result<void>::failure({
+                    core::ErrorCode::FileWriteFailed,
+                    "Failed to write CSV: " +
+                        outputPath.string(),
+                    std::nullopt
+                    });
+            }
+
+            return core::Result<void>::success();
+        }
+
+        core::Result<void> exportTrianglesCsv(
+            const std::filesystem::path& outputPath,
+            std::span<const std::uint16_t> indices)
+        {
+            if (indices.size() % 3 != 0)
+            {
+                return core::Result<void>::failure({
+                    core::ErrorCode::InvalidData,
+                    "Cannot export incomplete triangles.",
+                    std::nullopt
+                    });
+            }
+
+            std::ofstream output{
+                outputPath,
+                std::ios::out | std::ios::trunc
+            };
+
+            if (!output)
+            {
+                return core::Result<void>::failure({
+                    core::ErrorCode::FileOpenFailed,
+                    "Failed to open triangle CSV: " +
+                        outputPath.string(),
+                    std::nullopt
+                    });
+            }
+
+            output.imbue(std::locale::classic());
+
+            output << "triangle,v0,v1,v2\n";
+
+            for (std::size_t i = 0;
+                i < indices.size();
+                i += 3)
+            {
+                output
+                    << i / 3
+                    << ',' << indices[i]
+                    << ',' << indices[i + 1]
+                    << ',' << indices[i + 2]
+                    << '\n';
+            }
+
+            output.close();
+
+            if (!output)
+            {
+                return core::Result<void>::failure({
+                    core::ErrorCode::FileWriteFailed,
+                    "Failed to write triangle CSV: " +
+                        outputPath.string(),
+                    std::nullopt
+                    });
+            }
+
+            return core::Result<void>::success();
+        }
+
+        core::Result<void> exportTopologyCsv(
+            const std::filesystem::path& skinPath,
+            const SkinTopology& topology,
+            std::span<const std::uint16_t> resolved)
+        {
+            auto lookupPath = skinPath;
+            auto indicesPath = skinPath;
+            auto trianglesPath = skinPath;
+
+            lookupPath.replace_extension(".lookup.csv");
+            indicesPath.replace_extension(".indices.csv");
+            trianglesPath.replace_extension(".triangles.csv");
+
+            const auto lookupResult = exportIndexArrayCsv(
+                lookupPath,
+                topology.vertexLookup(),
+                "m2VertexIndex");
+
+            if (!lookupResult)
+            {
+                return lookupResult;
+            }
+
+            std::cout
+                << "Exported: "
+                << lookupPath.string()
+                << '\n';
+
+            const auto indicesResult = exportIndexArrayCsv(
+                indicesPath,
+                topology.triangleIndices(),
+                "lookupIndex");
+
+            if (!indicesResult)
+            {
+                return indicesResult;
+            }
+
+            std::cout
+                << "Exported: "
+                << indicesPath.string()
+                << '\n';
+
+            const auto trianglesResult = exportTrianglesCsv(
+                trianglesPath,
+                resolved);
+
+            if (!trianglesResult)
+            {
+                return trianglesResult;
+            }
+
+            std::cout
+                << "Exported: "
+                << trianglesPath.string()
+                << '\n';
+
+            return core::Result<void>::success();
+        }
+
+        core::Result<void> validateAgainstM2(
+            const SkinTopology& topology,
+            const std::filesystem::path& m2Path)
+        {
+            std::cout
+                << "\n========================================\n"
+                << "M2 cross-file validation\n"
+                << "========================================\n\n";
+
+            std::cout
+                << "M2 file: "
+                << m2Path.string()
+                << '\n';
+
+            const auto fileResult =
+                io::BinaryFile::load(m2Path);
+
+            if (!fileResult)
+            {
+                return core::Result<void>::failure(
+                    fileResult.error());
+            }
+
+            const auto containerResult =
+                formats::m2::M2ContainerParser::parse(
+                    fileResult.value().data());
+
+            if (!containerResult)
+            {
+                return core::Result<void>::failure(
+                    containerResult.error());
+            }
+
+            const auto headerResult =
+                formats::m2::M2HeaderParser::parse(
+                    containerResult.value().modelData());
+
+            if (!headerResult)
+            {
+                return core::Result<void>::failure(
+                    headerResult.error());
+            }
+
+            const auto& header = headerResult.value();
+
+            std::cout
+                << "M2 model name:         "
+                << header.name << '\n'
+                << "M2 version:            "
+                << header.version << '\n'
+                << "M2 vertex count:       "
+                << header.vertices.count << '\n'
+                << "SKIN lookup entries:   "
+                << topology.vertexLookupCount() << '\n';
+
+            const auto validation =
+                topology.validateM2VertexReferences(
+                    header.vertices.count);
+
+            if (!validation)
+            {
+                return validation;
+            }
+
+            std::cout
+                << "\nAll SKIN lookup entries reference "
+                << "valid M2 vertex indices.\n";
+
+            return core::Result<void>::success();
+        }
     }
 
     int runSkinInspector(
-        const std::filesystem::path& path)
+        const std::filesystem::path& path,
+        const std::optional<std::filesystem::path>& m2Path)
     {
         std::cout
             << "========================================\n"
@@ -272,6 +644,81 @@ namespace wow::tools
             << "\n========================================\n"
             << "SKIN header validation: PASSED\n"
             << "========================================\n";
+
+        const auto topologyResult =
+            SkinTopologyParser::parse(
+                file.data(),
+                header);
+
+        if (!topologyResult)
+        {
+            printError(topologyResult.error());
+
+            std::cerr
+                << "\nError offsets are relative "
+                << "to the beginning of the SKIN file.\n"
+                << "SKIN topology validation: FAILED\n";
+
+            return 1;
+        }
+
+        const auto& topology = topologyResult.value();
+
+        const auto resolved =
+            topology.resolveTriangleIndices();
+
+        printTopologyInfo(topology, resolved);
+
+        std::cout
+            << "\n========================================\n"
+            << "SKIN topology validation: PASSED\n"
+            << "========================================\n";
+
+        if (m2Path)
+        {
+            const auto validation =
+                validateAgainstM2(topology, *m2Path);
+
+            if (!validation)
+            {
+                printError(validation.error());
+
+                std::cerr
+                    << "\nM2 cross-file validation: FAILED\n";
+
+                return 1;
+            }
+
+            std::cout
+                << "\nM2 cross-file validation: PASSED\n";
+        }
+        else
+        {
+            std::cout
+                << "\nM2 cross-file validation: SKIPPED\n"
+                << "No M2 file supplied.\n";
+        }
+
+        std::cout
+            << "\n========================================\n"
+            << "SKIN topology CSV export\n"
+            << "========================================\n\n";
+
+        const auto exportResult =
+            exportTopologyCsv(path, topology, resolved);
+
+        if (!exportResult)
+        {
+            printError(exportResult.error());
+
+            std::cerr
+                << "\nSKIN topology CSV export: FAILED\n";
+
+            return 1;
+        }
+
+        std::cout
+            << "\nSKIN topology CSV export: PASSED\n";
 
         return 0;
     }

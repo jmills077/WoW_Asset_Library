@@ -14,6 +14,8 @@
     formats/m2/M2HeaderParser.cpp
     formats/m2/M2VertexParser.cpp
     formats/skin/SkinHeaderParser.cpp
+    formats/skin/SkinTopology.cpp
+    formats/skin/SkinTopologyParser.cpp
 )
 
 add_library(wow::assets ALIAS wow_asset_library)

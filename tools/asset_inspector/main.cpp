@@ -354,10 +354,20 @@ int main(int argc, char* argv[])
                 std::filesystem::path{ argv[2] });
         }
 
-        if (command == "--skin-inspect" && argc == 3)
+        if (command == "--skin-inspect")
         {
-            return wow::tools::runSkinInspector(
-                std::filesystem::path{ argv[2] });
+            if (argc == 3)
+            {
+                return wow::tools::runSkinInspector(
+                    std::filesystem::path{ argv[2] });
+            }
+
+            if (argc == 4)
+            {
+                return wow::tools::runSkinInspector(
+                    std::filesystem::path{ argv[2] },
+                    std::filesystem::path{ argv[3] });
+            }
         }
 
         std::cout
@@ -365,7 +375,7 @@ int main(int argc, char* argv[])
             << "  wow_asset_inspector\n"
             << "  wow_asset_inspector --blp-inventory <directory>\n"
             << "  wow_asset_inspector --m2-inspect <file>\n"
-            << "  wow_asset_inspector --skin-inspect <file>\n";
+            << "  wow_asset_inspector --skin-inspect <skin-file> [m2-file]\n";
 
         return command == "--help" && argc == 2
             ? 0
