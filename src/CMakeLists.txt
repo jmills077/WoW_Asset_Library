@@ -3,6 +3,7 @@
     assets/StaticMesh.cpp
     assembly/M2MeshAssembler.cpp
     assembly/M2SectionAssembler.cpp
+    assembly/M2MaterialResolver.cpp
     exporters/ObjWriter.cpp
     io/BinaryFile.cpp
     io/BinaryReader.cpp

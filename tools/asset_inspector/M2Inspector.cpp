@@ -11,6 +11,7 @@
 #include <locale>
 #include <vector>
 #include <string_view>
+#include <cstddef>
 
 #include "wow/core/Error.h"
 #include "wow/io/BinaryFile.h"
@@ -26,6 +27,8 @@
 #include "wow/formats/m2/M2Texture.h"
 #include "wow/formats/m2/M2TextureParser.h"
 #include "wow/formats/m2/M2LookupParser.h"
+#include "wow/assets/BlendMode.h"
+#include "wow/assembly/M2MaterialResolver.h"
 
 namespace wow::tools
 {
@@ -974,6 +977,208 @@ namespace wow::tools
 
             return failedLookups == 0;
         }
+
+        constexpr std::string_view blendModeName(
+            assets::BlendMode mode) noexcept
+        {
+            switch (mode)
+            {
+            case assets::BlendMode::Opaque:
+                return "Opaque";
+
+            case assets::BlendMode::Masked:
+                return "Masked";
+
+            case assets::BlendMode::AlphaBlend:
+                return "AlphaBlend";
+
+            case assets::BlendMode::Additive:
+                return "Additive";
+
+            case assets::BlendMode::AlphaAdditive:
+                return "AlphaAdditive";
+
+            case assets::BlendMode::Modulate:
+                return "Modulate";
+
+            case assets::BlendMode::Modulate2x:
+                return "Modulate2x";
+
+            case assets::BlendMode::BlendAdd:
+                return "BlendAdd";
+
+            case assets::BlendMode::Unknown:
+            default:
+                return "Unknown";
+            }
+        }
+
+        void printResolvedMaterialInfo(
+            std::span<const formats::m2::M2Material> materials)
+        {
+            std::cout
+                << "\n========================================\n"
+                << "Resolved material states\n"
+                << "========================================\n\n";
+
+            std::cout
+                << "Material count: "
+                << materials.size()
+                << "\n\n";
+
+            std::size_t fullyResolvedCount = 0;
+            std::size_t partiallyResolvedCount = 0;
+            std::size_t unknownBlendModeCount = 0;
+            std::size_t unknownFlagCount = 0;
+
+            const auto originalFlags = std::cout.flags();
+            const auto originalFill = std::cout.fill();
+
+            for (std::size_t i = 0; i < materials.size(); ++i)
+            {
+                const auto resolved =
+                    assembly::M2MaterialResolver::resolve(
+                        materials[i]);
+
+                const auto& state = resolved.state;
+                const auto& native = resolved.nativeMaterial;
+
+                std::cout
+                    << "Material " << i << '\n'
+                    << "----------------------------------------\n";
+
+                std::cout
+                    << "Native flags:          0x"
+                    << std::hex
+                    << std::uppercase
+                    << std::setfill('0')
+                    << std::setw(4)
+                    << native.flags
+                    << std::dec
+                    << std::setfill(' ')
+                    << '\n';
+
+                std::cout
+                    << "Native blending mode:  "
+                    << native.blendingMode
+                    << '\n';
+
+                std::cout
+                    << "Resolved blend mode:   "
+                    << blendModeName(state.blendMode)
+                    << '\n';
+
+                std::cout
+                    << "Two-sided:             "
+                    << (state.twoSided ? "Yes" : "No")
+                    << '\n';
+
+                std::cout
+                    << "Unlit:                 "
+                    << (state.unlit ? "Yes" : "No")
+                    << '\n';
+
+                std::cout
+                    << "Depth test:            "
+                    << (state.depthTest ? "Enabled" : "Disabled")
+                    << '\n';
+
+                std::cout
+                    << "Depth write flag:      "
+                    << (state.depthWrite ? "Enabled" : "Disabled")
+                    << '\n';
+
+                if (state.hasKnownBlendMode())
+                {
+                    std::cout
+                        << "Alpha test:            "
+                        << (state.usesAlphaTest() ? "Yes" : "No")
+                        << '\n';
+
+                    std::cout
+                        << "Framebuffer blending:  "
+                        << (state.usesFramebufferBlending()
+                            ? "Yes"
+                            : "No")
+                        << '\n';
+                }
+                else
+                {
+                    std::cout
+                        << "Alpha test:            Unknown\n"
+                        << "Framebuffer blending:  Unknown\n";
+                }
+
+                std::cout
+                    << "Unknown flags:         0x"
+                    << std::hex
+                    << std::uppercase
+                    << std::setfill('0')
+                    << std::setw(4)
+                    << resolved.unknownFlags
+                    << std::dec
+                    << std::setfill(' ')
+                    << '\n';
+
+                std::cout
+                    << "Resolution status:     "
+                    << (resolved.isFullyResolved()
+                        ? "Fully resolved"
+                        : "Partially resolved")
+                    << "\n\n";
+
+                if (resolved.isFullyResolved())
+                {
+                    ++fullyResolvedCount;
+                }
+                else
+                {
+                    ++partiallyResolvedCount;
+                }
+
+                if (!state.hasKnownBlendMode())
+                {
+                    ++unknownBlendModeCount;
+                }
+
+                if (resolved.hasUnknownFlags())
+                {
+                    ++unknownFlagCount;
+                }
+            }
+
+            std::cout.flags(originalFlags);
+            std::cout.fill(originalFill);
+
+            std::cout
+                << "========================================\n"
+                << "Material resolution summary\n"
+                << "========================================\n\n";
+
+            std::cout
+                << "Total materials:             "
+                << materials.size()
+                << '\n'
+                << "Fully resolved:              "
+                << fullyResolvedCount
+                << '\n'
+                << "Partially resolved:          "
+                << partiallyResolvedCount
+                << '\n'
+                << "Unknown blending modes:      "
+                << unknownBlendModeCount
+                << '\n'
+                << "Materials with unknown flags: "
+                << unknownFlagCount
+                << '\n';
+
+            std::cout
+                << "\nMaterial resolution: "
+                << (partiallyResolvedCount == 0
+                    ? "COMPLETE"
+                    : "PARTIAL")
+                << '\n';
+        }
     }
 
     int runM2Inspector(
@@ -1094,6 +1299,8 @@ namespace wow::tools
 
             return 1;
         }
+
+        printResolvedMaterialInfo(materialResult.value());
 
         const auto& materials = materialResult.value();
 

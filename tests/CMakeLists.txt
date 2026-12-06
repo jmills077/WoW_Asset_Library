@@ -17,8 +17,10 @@ add_executable(wow_asset_tests
     assets/StaticMeshTests.cpp
     assets/ImageTests.cpp
     assets/MeshSectionTests.cpp
+    assets/MaterialStateTests.cpp
     assembly/M2MeshAssemblerTests.cpp
     assembly/M2SectionAssemblerTests.cpp
+    assembly/M2MaterialResolverTests.cpp
     exporters/ObjWriterTests.cpp
     core/ResultTests.cpp
     io/BinaryFileTests.cpp
