@@ -14,6 +14,7 @@
     assembly/M2ModelAssembler.cpp
     exporters/ObjWriter.cpp
     exporters/ObjMaterialMapper.cpp
+    exporters/MtlWriter.cpp
     io/BinaryFile.cpp
     io/BinaryReader.cpp
     io/ChunkReader.cpp
@@ -36,6 +37,7 @@
     formats/m2/M2MaterialParser.cpp
     formats/m2/M2TextureParser.cpp
     formats/m2/M2LookupParser.cpp
+    resources/AssetResourceIndex.cpp
 )
 
 add_library(wow::assets ALIAS wow_asset_library)
