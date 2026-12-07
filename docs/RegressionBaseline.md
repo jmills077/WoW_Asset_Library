@@ -2,7 +2,7 @@
 
 ## W0.1 — Git and build baseline
 
-Verification reported 2026-12-07. Build and test validation complete; M0 tag and documentation commit pending.
+Verification reported 2026-12-07. Build and test validation complete; M0 tag established as reported by the user.
 
 | Item | Value |
 |---|---|
@@ -11,7 +11,7 @@ Verification reported 2026-12-07. Build and test validation complete; M0 tag and
 | Commit message | added 4cc logic to blp files |
 | Working tree | Clean at initial Git verification |
 | Remote | Up to date with origin/feature/refactor at initial verification |
-| M0 tag | `pre-architecture-refactor` (pending) |
+| M0 tag | `pre-architecture-refactor` at `f9163aa412b11a3f1d1b8ab4acc919110c60bf7f` (user-reported; documentation commit) |
 | Project | WoWAssetLibrary 0.1.0 |
 | Platform | Windows x64 |
 | Language | C++20, extensions disabled |
@@ -41,20 +41,118 @@ ctest --test-dir out/baseline/x64-release --output-on-failure
 
 Results are user-reported local executions, not independently executed by the assistant. Compiler warnings were not recorded. Release compiler version was not separately captured. Root, test and inspector CMake files, presets and ignore rules were reviewed; production src/CMakeLists.txt was not supplied. F-001 registration was inspected; F-001 and F-018 inclusion was locally confirmed by the user. No production changes were made during this checkpoint.
 
-## W0.2 — Reference outputs (pending)
+## W0.2 — Reference outputs (complete)
 
-Reference models: DesolaceRock01 (opaque) and SwampSorrowCanopyTree02 (four material assignments, three unique textures, opaque/masked). Previously visually validated in Blender; reproducible baseline capture pending.
+Native inputs are ignored under `resources/models/wow.export/`, preserving the source hierarchy. Committed schema-v1 JSON snapshots in `tests/regression/baselines/` use canonical FNV-1a 64-bit checksums; integer bytes are little-endian and floats use exact bit representations. The snapshots themselves are the authoritative detailed reference, including resource paths/IDs/checksums, bounds, geometry attributes and indices, sections, ordered effective render batches, shader traits, texture bindings, decoded mip pixels and exported file sizes/checksums.
 
-Record native input identities/checksums, geometry counts and attributes, bounds, sections, batch state/shaders/bindings/order, texture identities/encoding/dimensions/mips/decoded pixel checksums, OBJ/MTL/TGA output evidence and Blender appearance. Keep native inputs outside version control. Do not invent missing measurements.
+| Property | DesolaceRock01 | SwampSorrowCanopyTree02 |
+|---|---:|---:|
+| Vertices | 191 | 195 |
+| Indices | 948 | 525 |
+| Triangles | 316 | 175 |
+| Sections / batches | 1 / 1 | 4 / 4 |
+| Unique textures | 1 | 3 |
+| Native resources | 4 | 6 |
+| Decoded mipmaps | 11 | 33 |
+| Export files | 3 | 5 |
+| Blend modes | Opaque | Opaque, Masked |
+| BLP compression | DXT1 | DXT5 |
 
-## W0.3 — Real-asset integration tests (pending)
+Rock model/skin IDs: 201610/507026; texture 201609. Tree model/skin IDs: 190419/494860; trunk 190374, canopy 190416, vines 191272. Rock, trunk and canopy are 1024×1024; vines 512×1024. Tree batch order: opaque trunk, masked canopy, masked vines, masked trunk. All five batches fully resolved. Reference exports visually validated in Blender (user-reported); no independent image inspection during this documentation update.
 
-Record configuration, resource requirements, test cases, comparison policy and results. Explicitly enabled tests must fail clearly when required assets are missing.
+Independent repeat captures matched both committed references semantically and by SHA-256 JSON file hash (user-reported). This establishes determinism in the tested environment, not across arbitrary platforms. Do not silently regenerate baselines. Input changes must be distinguished from behavior changes; intentional semantic or export changes require explicit approval and reviewed snapshot updates.
 
-## W0.4 — Performance baseline (pending)
+## W0.3 — Real-asset integration tests (complete)
 
-Record build configuration, hardware, workloads, measurement procedure, execution times and memory observations. Keep benchmarks separate from correctness tests; no timing thresholds in regression tests.
+`WOW_BUILD_INTEGRATION_TESTS` is OFF by default; enable with unit tests enabled. `WOW_REGRESSION_ASSET_ROOT` overrides the default native input root. Explicitly enabled tests fail clearly for missing references or required inputs. Tests verify native resources, capture through production APIs into temporary output directories, compare snapshots and clean up. The standalone comparison utility distinguishes input, behavior and export differences.
 
-## M1 — Regression ready (pending)
+| Configuration | Unit tests | Integration tests | Total passed | Failed |
+|---|---:|---:|---:|---:|
+| Debug | 1705 | 2 | 1707 | 0 |
+| Release | 1705 | 2 | 1707 | 0 |
 
-Both reference models must be reproducibly validated before production refactoring begins. Suggested tag: `refactor-regression-ready`.
+Integration cases: `ModelRegressionTests.DesolaceRock01`, `ModelRegressionTests.SwampSorrowCanopyTree02`. Counts and results are local user-reported validation. Coverage is limited to these assets; no claim of exhaustive shader/format coverage.
+
+### Routine validation (PowerShell, repository root)
+
+```powershell
+cmake --preset x64-debug -DWOW_BUILD_INTEGRATION_TESTS=ON
+cmake --build --preset x64-debug --parallel
+ctest --preset x64-debug --output-on-failure
+cmake --preset x64-release -DWOW_BUILD_INTEGRATION_TESTS=ON
+cmake --build --preset x64-release --parallel
+ctest --preset x64-release --output-on-failure
+```
+
+Configure once per build directory or when options change. For targeted integration runs: `ctest --preset x64-debug -L integration --output-on-failure`. Full Debug and relevant integration tests before commits; full Release at workstream completion; visual and performance checks at milestones. Manual capture is not routine.
+
+### Independent capture and determinism reproduction
+
+Use fresh output paths (capture refuses existing output directories/snapshots).
+
+```powershell
+$root = "resources/models/wow.export"
+$capture = ".\out\build\x64-debug\tests\regression\wow_regression_capture.exe"
+$baselines = "tests/regression/baselines"
+$generated = "resources/generated/regression/repeat-$([guid]::NewGuid())"
+New-Item -ItemType Directory -Path $generated
+$models = @{
+    DesolaceRock01 = "world/kalimdor/desolace/passivedoodads/rocks/desolacerock01"
+    SwampSorrowCanopyTree02 = "world/azeroth/swamposorrow/passivedoodads/trees/swampsorrowcanopytree02"
+}
+foreach ($name in $models.Keys) {
+    $stem = $models[$name]
+    & $capture capture $root "$stem.m2" "$stem.manifest.json" "$generated/$name" "$generated/$name.json"
+    if ($LASTEXITCODE -ne 0) { throw "Capture failed: $name" }
+    & $capture compare "$baselines/$name.json" "$generated/$name.json"
+    if ($LASTEXITCODE -ne 0) { throw "Comparison failed: $name" }
+    if ((Get-FileHash "$baselines/$name.json").Hash -ne (Get-FileHash "$generated/$name.json").Hash) { throw "JSON differs: $name" }
+}
+```
+
+## W0.4 — Performance baseline (execution time complete)
+
+Release x64, Windows, warm-cache workload; `std::chrono::steady_clock`, three excluded warmups and 20 measured iterations per operation per asset (240 measured samples total). Native inputs verified against snapshots before timing. Median is the primary comparison statistic; preserve all observations. Hardware and exact benchmark compiler version were not separately recorded; record CPU, RAM, storage, OS, compiler and machine load for future comparisons. No memory or allocation measurements were captured.
+
+```powershell
+& .\out\build\x64-release\tests\regression\wow_regression_benchmark.exe "resources/models/wow.export" "tests/regression/baselines"
+```
+
+| Operation | Boundary |
+|---|---|
+| M2_SKIN_read | Native file loading |
+| M2_SKIN_parse_and_assemble_memory | Parsing and reconstruction from preloaded bytes |
+| manifest_aware_load | Manifest, resource resolution, parsing and reconstruction |
+| BLP_read_parse_decode_all_mips | Read, parse and decode every unique texture and mip |
+| OBJ_MTL_TGA_export | Export already reconstructed model, including exporter texture processing |
+| load_and_export | Manifest-aware loading and textured export |
+
+Temporary directory setup/cleanup excluded; operations overlap and are not additive. Warm-cache reads do not represent cold disk performance. No timing assertions in correctness tests.
+
+### DesolaceRock01 (milliseconds)
+
+| Operation | Minimum | Median | Mean | Maximum |
+|---|---:|---:|---:|---:|
+| M2_SKIN_read | 0.166300 | 0.168350 | 0.168730 | 0.175100 |
+| M2_SKIN_parse_and_assemble_memory | 0.033600 | 0.034350 | 0.034600 | 0.037200 |
+| manifest_aware_load | 0.407400 | 0.427950 | 0.433735 | 0.540900 |
+| BLP_read_parse_decode_all_mips | 4.761900 | 5.035250 | 5.039325 | 5.316200 |
+| OBJ_MTL_TGA_export | 12.810500 | 13.222800 | 13.374000 | 14.084000 |
+| load_and_export | 13.383300 | 14.068050 | 14.031635 | 14.724500 |
+
+### SwampSorrowCanopyTree02 (milliseconds)
+
+| Operation | Minimum | Median | Mean | Maximum |
+|---|---:|---:|---:|---:|
+| M2_SKIN_read | 0.163700 | 0.169000 | 0.172490 | 0.224100 |
+| M2_SKIN_parse_and_assemble_memory | 0.026600 | 0.026700 | 0.026790 | 0.027500 |
+| manifest_aware_load | 0.432400 | 0.441800 | 0.455310 | 0.593800 |
+| BLP_read_parse_decode_all_mips | 26.051900 | 26.224450 | 26.426865 | 27.534400 |
+| OBJ_MTL_TGA_export | 36.578900 | 37.479500 | 37.641470 | 39.969300 |
+| load_and_export | 37.566400 | 38.298600 | 41.285685 | 93.745700 |
+
+Tree end-to-end maximum (93.745700 ms) is retained; cause unknown. Texture processing and export dominate these workloads; no isolated attribution to codec, I/O or allocations is established. These small models do not represent regional import performance. F-070 remains open for memory profiling and final comparison.
+
+## M1 — Regression ready (validation complete; tag pending)
+
+All seven W0 implementation batches validated; no production changes reported. Both models reproducibly validated; both full suites pass. Reference snapshots committed by user. Benchmark commit and final documentation commit/tag require local confirmation. Before W1, verify clean working tree, confirm production files unchanged relative to M0, commit documentation and establish annotated `refactor-regression-ready` tag. Record exact W0 commit identities in Git; no unknown hashes invented. See roadmap for subsequent gates.

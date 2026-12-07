@@ -1,6 +1,6 @@
 # WoWAssetLibrary — Architectural findings register
 
-Consolidated from prior source review discussions; not a fresh audit of the current working tree. Priorities: P1 architectural/correctness impediments, P2 maintainability or scalability, P3 smaller improvements. No P0 identified. Open findings include risks and proposals, not only confirmed defects. Reinspect source before implementation. Status: 2 resolved by user, 1 deferred, 69 open.
+Consolidated from prior source review discussions; not a fresh audit of the current working tree. Priorities: P1 architectural/correctness impediments, P2 maintainability or scalability, P3 smaller improvements. No P0 identified. Open findings include risks and proposals, not only confirmed defects. Reinspect source before implementation. Status: 3 resolved, 1 deferred, 68 open (F-070 partially addressed).
 
 | Finding | Priority | Summary | Work package | Status |
 |---|---|---|---|---|
@@ -72,8 +72,8 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 | F-066 | P2 | Binary fixtures | W9.5 (incremental) | Open |
 | F-067 | P2 | Filesystem fixtures | W9.6 (incremental) | Open |
 | F-068 | P2 | Preserve behavioral coverage | W9.7 (throughout) | Open |
-| F-069 | P1 | Real-asset integration tests | W0.2–3/W9.12 | Open |
-| F-070 | P2 | Performance and memory baseline | W0.4/W9.12 | Open |
+| F-069 | P1 | Real-asset integration tests | W0.2–3/W9.12 | Resolved |
+| F-070 | P2 | Performance and memory baseline | W0.4/W9.12 | Open — timing baseline captured |
 | F-071 | P2 | CMake source completeness | W9.8 (early) | Open |
 | F-072 | P2 | Warnings and sanitizers | W9.9 (early) | Open |
 
@@ -88,3 +88,9 @@ Baseline commit: `661e6c6038ea26c92a0cf36d54fbe15d851137cd`.
 - F-001: `tests/CMakeLists.txt` explicitly registers `exporters/MtlWriterTests.cpp` in `wow_asset_tests`. User confirmed inclusion in the validated builds. Original fix commit not independently identified.
 - F-018: baseline commit message is `added 4cc logic to blp files`; user confirmed inclusion in the validated builds. Exact source locations and diff have not been independently inspected.
 - Both findings retain their existing Resolved status. Clean Debug and Release suites each passed 1,649 tests, as reported by the user.
+
+## W0 completion evidence
+
+- F-069: `tests/regression/` provides checksums, snapshot serialization, capture and comparison; `tests/integration/ModelRegressionTests.cpp` and its CMake registration provide two opt-in real-asset tests. Both passed in Debug and Release; independent captures matched and JSON SHA-256 hashes matched. Reference snapshots committed by user; exact commit hash not supplied. W9.12 remains a final revalidation gate.
+- F-070: `tests/regression/BenchmarkMain.cpp` and its CMake target provide a standalone warm-cache Release benchmark. Twelve operation/asset summaries captured; see `RegressionBaseline.md`. Memory/allocations not measured; keep open for W9.12. Benchmark commit hash not supplied.
+- F-068 remains open: two real assets supplement existing unit coverage but do not complete the coverage audit. No other finding is closed by the existence of regression safeguards.

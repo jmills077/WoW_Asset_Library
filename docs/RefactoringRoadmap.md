@@ -1,15 +1,15 @@
 # WoWAssetLibrary — Refactoring roadmap
 
-Status: planning complete in outline; implementation begins with W0. Use the existing refactoring branch. No production changes until baseline is captured. Work package IDs are stable within this document; individual packages may span several commits or be grouped when independently safe.
+Status: W0 implementation and validation complete; documentation commit and M1 tag pending. W1 is next. Use the existing refactoring branch. No production changes until baseline is captured. Work package IDs are stable within this document; individual packages may span several commits or be grouped when independently safe.
 
 ## Baseline and milestones
 
-Verified W0.1 build baseline: 1,649 passing tests in each of Debug and Release at commit `661e6c6038ea26c92a0cf36d54fbe15d851137cd`. F-001 and F-018 locally reconfirmed. See `RegressionBaseline.md`. M0 tag creation and documentation commit remain pending. Reference models: DesolaceRock01 (opaque) and SwampSorrowCanopyTree02 (four material assignments, three unique textures, opaque/masked). Preserve actual native inputs outside version control; capture geometry counts, positions/normals/UVs, bounds, sections, per-batch state/shader/bindings/order, texture IDs/encoding/dimensions/mips/decoded pixel checksums, OBJ/MTL/TGA outputs and Blender appearance. Do not invent missing baseline values.
+Verified W0.1 build baseline: 1,649 passing tests in each of Debug and Release at commit `661e6c6038ea26c92a0cf36d54fbe15d851137cd`. M0 was established on documentation commit `f9163aa412b11a3f1d1b8ab4acc919110c60bf7f` (user-reported). F-001 and F-018 locally reconfirmed. W0 final validation: 1,707 passing tests in each configuration, two real-asset snapshots independently reproduced with identical JSON hashes, Blender validation, and Release timing baseline captured. See `RegressionBaseline.md` for commands, evidence and limitations. M1 remains pending the documentation commit and tag; no production migration has begun.
 
 | Milestone | Gate | Suggested tag |
 |---|---|---|
-| M0 | Clean validated original source, before W0 | pre-architecture-refactor |
-| M1 | W0 complete | refactor-regression-ready |
+| M0 | Clean validated original source, before W0 (established) | pre-architecture-refactor |
+| M1 | W0 complete (validation passed; tag pending) | refactor-regression-ready |
 | M2 | W2 complete | refactor-native-formats |
 | M3 | W5 complete | refactor-common-assets |
 | M4 | W7 complete | refactor-resource-loading |
@@ -23,12 +23,12 @@ W0 → W1 → W2 → W3 → W4 → W5 → W6 → W7 → W8 → W9. Compatibility
 
 ### W0 — Regression safeguards
 
-- [ ] W0.1 — Confirm Git/build baseline (build and test verification complete; M0 tag and documentation commit pending)
-- [ ] W0.2 — Capture reference outputs
-- [ ] W0.3 — Add optional real-asset integration tests
-- [ ] W0.4 — Capture performance baseline
+- [x] W0.1 — Confirm Git/build baseline
+- [x] W0.2 — Capture reference outputs
+- [x] W0.3 — Add optional real-asset integration tests
+- [x] W0.4 — Capture performance baseline (execution time; memory profiling remains open under F-070/W9.12)
 
-Exit gate: Both models reproducibly validated.
+Exit gate: Both models reproducibly validated; Debug and Release suites passed. Seven implementation batches complete: checksum, serialization, capture, comparison/CLI, integration, reference validation, benchmark. Commit benchmark and documentation if not already committed, verify clean Git state and establish `refactor-regression-ready` before W1. No routine manual snapshot regeneration; run integration tests as part of full Debug validation with the opt-in configuration enabled.
 
 ### W1 — Core, math and I/O
 
