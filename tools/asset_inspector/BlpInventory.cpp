@@ -1,6 +1,7 @@
 #include "BlpInventory.h"
 
 #include <wow/io/BinaryReader.h>
+#include <wow/io/FourCC.h>
 
 #include <algorithm>
 #include <array>
@@ -22,11 +23,8 @@ namespace wow::tools
 {
     namespace
     {
-        constexpr std::uint32_t Blp2Magic =
-            0x32504C42u;
-
+        inline constexpr io::FourCC Blp2Magic{ "BLP2" };
         constexpr std::size_t HeaderSize = 148;
-
         constexpr std::size_t MaxSamples = 3;
 
         struct FormatKey
@@ -187,9 +185,7 @@ namespace wow::tools
             << "\n\n";
 
         std::map<FormatKey, FormatStats> inventory;
-
-        std::map<std::uint32_t, std::size_t>
-            otherVersions;
+        std::map<io::FourCC, std::size_t> otherVersions;
 
         std::size_t discovered = 0;
         std::size_t inspected = 0;
@@ -285,8 +281,7 @@ namespace wow::tools
             }
             );
 
-            const auto magic =
-                reader.readAt<std::uint32_t>(0).value();
+            const io::FourCC magic{ reader.readAt<std::uint32_t>(0).value() };
 
             if (magic != Blp2Magic)
             {
@@ -409,7 +404,7 @@ namespace wow::tools
                     << "  Magic: 0x"
                     << std::hex
                     << std::uppercase
-                    << magic
+                    << magic.toString()
                     << std::dec
                     << " | Count: "
                     << count

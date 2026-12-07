@@ -4,9 +4,11 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "wow/io/FourCC.h"
+
 namespace wow::formats::blp
 {
-    inline constexpr std::uint32_t Blp2Magic = 0x32504C42;
+    inline constexpr io::FourCC Blp2Magic{ "BLP2" };
 
     inline constexpr std::size_t BlpMaxMipmaps = 16;
     inline constexpr std::size_t BlpPaletteEntries = 256;
@@ -32,7 +34,7 @@ namespace wow::formats::blp
 
     struct BlpHeader
     {
-        std::uint32_t magic = 0;
+        io::FourCC magic{};
 
         BlpContentType type{};
 

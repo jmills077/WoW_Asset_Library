@@ -229,7 +229,7 @@ namespace wow::formats::blp
             );
         }
 
-        header.magic = magic.value();
+        header.magic = io::FourCC{ magic.value() };
 
         if (header.magic != Blp2Magic)
         {

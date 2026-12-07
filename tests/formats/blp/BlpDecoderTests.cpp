@@ -57,7 +57,7 @@ namespace wow::formats::blp
                 std::byte{ 0 }
             );
 
-            writeUint32(0, Blp2Magic);
+            writeUint32(0, Blp2Magic.value());
             writeUint32(4, 1);
 
             writeUint8(8, encoding);
