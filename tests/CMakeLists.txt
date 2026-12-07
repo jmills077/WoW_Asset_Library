@@ -13,7 +13,6 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(googletest)
 
-# Shared regression infrastructure
 add_subdirectory(regression)
 
 add_executable(wow_asset_tests
@@ -75,11 +74,14 @@ add_executable(wow_asset_tests
     resources/AssetResourceIndexTests.cpp
     resources/WowExportManifestLoaderTests.cpp
     regression/ChecksumTests.cpp
+    regression/SnapshotSerializerTests.cpp
+    regression/SnapshotCaptureTests.cpp
 )
 
 target_link_libraries(wow_asset_tests PRIVATE
     wow::assets
     wow::regression_support
+    nlohmann_json::nlohmann_json
     GTest::gtest_main
 )
 
