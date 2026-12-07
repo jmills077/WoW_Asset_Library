@@ -76,6 +76,7 @@ add_executable(wow_asset_tests
     regression/ChecksumTests.cpp
     regression/SnapshotSerializerTests.cpp
     regression/SnapshotCaptureTests.cpp
+    regression/SnapshotComparisonTests.cpp
 )
 
 target_link_libraries(wow_asset_tests PRIVATE
