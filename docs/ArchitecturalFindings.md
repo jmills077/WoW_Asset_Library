@@ -79,4 +79,12 @@ Consolidated from prior source review discussions; not a fresh audit of the curr
 
 ## Closure policy
 
-Record source locations, actual change, regression evidence and commit when closing each finding. A planned work package is not evidence of resolution. Reassess priorities when implementation reveals new evidence. F-001 and F-018 were reported fixed and tested locally; confirm at baseline. F-009 packaging/install/Unreal build integration remains deferred, while portability and CMake hygiene are covered by F-002, F-071 and F-072.
+Record source locations, actual change, regression evidence and commit when closing each finding. A planned work package is not evidence of resolution. Reassess priorities when implementation reveals new evidence. F-001 and F-018 were reconfirmed locally at the W0.1 baseline (1,649 passing tests in each of Debug and Release). See verification evidence below. F-009 packaging/install/Unreal build integration remains deferred, while portability and CMake hygiene are covered by F-002, F-071 and F-072.
+
+## W0.1 verification evidence
+
+Baseline commit: `661e6c6038ea26c92a0cf36d54fbe15d851137cd`.
+
+- F-001: `tests/CMakeLists.txt` explicitly registers `exporters/MtlWriterTests.cpp` in `wow_asset_tests`. User confirmed inclusion in the validated builds. Original fix commit not independently identified.
+- F-018: baseline commit message is `added 4cc logic to blp files`; user confirmed inclusion in the validated builds. Exact source locations and diff have not been independently inspected.
+- Both findings retain their existing Resolved status. Clean Debug and Release suites each passed 1,649 tests, as reported by the user.

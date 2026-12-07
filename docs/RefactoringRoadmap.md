@@ -4,7 +4,7 @@ Status: planning complete in outline; implementation begins with W0. Use the exi
 
 ## Baseline and milestones
 
-Last reported baseline: 1,649 passing tests, with omitted MTL tests restored and BLP FourCC changes validated. Reconfirm locally. Reference models: DesolaceRock01 (opaque) and SwampSorrowCanopyTree02 (four material assignments, three unique textures, opaque/masked). Preserve actual native inputs outside version control; capture geometry counts, positions/normals/UVs, bounds, sections, per-batch state/shader/bindings/order, texture IDs/encoding/dimensions/mips/decoded pixel checksums, OBJ/MTL/TGA outputs and Blender appearance. Do not invent missing baseline values.
+Verified W0.1 build baseline: 1,649 passing tests in each of Debug and Release at commit `661e6c6038ea26c92a0cf36d54fbe15d851137cd`. F-001 and F-018 locally reconfirmed. See `RegressionBaseline.md`. M0 tag creation and documentation commit remain pending. Reference models: DesolaceRock01 (opaque) and SwampSorrowCanopyTree02 (four material assignments, three unique textures, opaque/masked). Preserve actual native inputs outside version control; capture geometry counts, positions/normals/UVs, bounds, sections, per-batch state/shader/bindings/order, texture IDs/encoding/dimensions/mips/decoded pixel checksums, OBJ/MTL/TGA outputs and Blender appearance. Do not invent missing baseline values.
 
 | Milestone | Gate | Suggested tag |
 |---|---|---|
@@ -23,7 +23,7 @@ W0 → W1 → W2 → W3 → W4 → W5 → W6 → W7 → W8 → W9. Compatibility
 
 ### W0 — Regression safeguards
 
-- [ ] W0.1 — Confirm Git/build baseline
+- [ ] W0.1 — Confirm Git/build baseline (build and test verification complete; M0 tag and documentation commit pending)
 - [ ] W0.2 — Capture reference outputs
 - [ ] W0.3 — Add optional real-asset integration tests
 - [ ] W0.4 — Capture performance baseline
