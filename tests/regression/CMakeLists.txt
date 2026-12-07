@@ -16,3 +16,6 @@ target_link_libraries(wow_regression_support PUBLIC wow::assets PRIVATE nlohmann
 
 add_executable(wow_regression_capture main.cpp)
 target_link_libraries(wow_regression_capture PRIVATE wow::regression_support)
+
+add_executable(wow_regression_benchmark BenchmarkMain.cpp)
+target_link_libraries(wow_regression_benchmark PRIVATE wow::regression_support)
