@@ -4,9 +4,12 @@
 #include <cstdint>
 #include <filesystem>
 #include <ostream>
+#include <string>
 
 #include "wow/core/Result.h"
 #include "wow/assets/StaticMesh.h"
+#include "wow/assets/ModelAsset.h"
+#include "wow/exporters/ObjMaterialMapping.h"
 
 namespace wow::exporters
 {
@@ -29,6 +32,8 @@ namespace wow::exporters
     class ObjWriter
     {
     public:
+        // Geometry-only export
+
         [[nodiscard]]
         static core::Result<void> write(
             std::ostream& output,
@@ -39,6 +44,24 @@ namespace wow::exporters
         static core::Result<void> write(
             const std::filesystem::path& path,
             const assets::StaticMesh& mesh,
+            const ObjWriteOptions& options = {});
+
+        // Material-aware export
+
+        [[nodiscard]]
+        static core::Result<void> write(
+            std::ostream& output,
+            const assets::ModelAsset& model,
+            const ObjMaterialMapping& mapping,
+            const std::string& materialLibrary,
+            const ObjWriteOptions& options = {});
+
+        [[nodiscard]]
+        static core::Result<void> write(
+            const std::filesystem::path& path,
+            const assets::ModelAsset& model,
+            const ObjMaterialMapping& mapping,
+            const std::string& materialLibrary,
             const ObjWriteOptions& options = {});
     };
 }
