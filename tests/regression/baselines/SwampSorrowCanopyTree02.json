@@ -1,0 +1,791 @@
+{
+    "schemaVersion": 1,
+    "checksumAlgorithm": "fnv1a64",
+    "assetName": "SwampSorrowCanopyTree02",
+    "modelRelativePath": "world/azeroth/swamposorrow/passivedoodads/trees/swampsorrowcanopytree02.m2",
+    "nativeResources": [
+        {
+            "relativePath": "world/azeroth/swamposorrow/passivedoodads/plants/swampcanopytree01_trunk.blp",
+            "resourceType": "BLP",
+            "fileDataId": 190374,
+            "sizeBytes": 1399300,
+            "checksum": "f20660a83e0d9d2a"
+        },
+        {
+            "relativePath": "world/azeroth/swamposorrow/passivedoodads/trees/swampcanopytree01_canopy.blp",
+            "resourceType": "BLP",
+            "fileDataId": 190416,
+            "sizeBytes": 1399300,
+            "checksum": "f02c6473de25485c"
+        },
+        {
+            "relativePath": "world/azeroth/swamposorrow/passivedoodads/trees/swampsorrowcanopytree02.m2",
+            "resourceType": "M2",
+            "fileDataId": 190419,
+            "sizeBytes": 12056,
+            "checksum": "08b41a0c9bc73a14"
+        },
+        {
+            "relativePath": "world/azeroth/swamposorrow/passivedoodads/trees/swampsorrowcanopytree02.manifest.json",
+            "resourceType": "Manifest",
+            "fileDataId": null,
+            "sizeBytes": 475,
+            "checksum": "44e598a8dbc5f974"
+        },
+        {
+            "relativePath": "world/azeroth/swamposorrow/passivedoodads/trees/swampsorrowcanopytree0200.skin",
+            "resourceType": "SKIN",
+            "fileDataId": 494860,
+            "sizeBytes": 2640,
+            "checksum": "2abb2f4e533b5e61"
+        },
+        {
+            "relativePath": "world/environment/doodad/swampofsorrows/canopytrees/texture/justin/swampcanopytree01_vines.blp",
+            "resourceType": "BLP",
+            "fileDataId": 191272,
+            "sizeBytes": 700260,
+            "checksum": "dce11b5ce6ba3447"
+        }
+    ],
+    "geometry": {
+        "vertexCount": 195,
+        "indexCount": 525,
+        "triangleCount": 175,
+        "boundsMin": [
+            -31.639251708984375,
+            -35.90679931640625,
+            -1.382327675819397
+        ],
+        "boundsMax": [
+            31.361183166503906,
+            36.684715270996094,
+            45.91862869262695
+        ],
+        "positionsChecksum": "73014fb135fb1b11",
+        "normalsChecksum": "2dc4a42fd319bc3e",
+        "uv0Checksum": "a92ebedc4d93751e",
+        "uv1Checksum": "15af65d12de29b05",
+        "indicesChecksum": "b2bd9356cf6e5e8e",
+        "sections": [
+            {
+                "firstIndex": 0,
+                "indexCount": 270
+            },
+            {
+                "firstIndex": 270,
+                "indexCount": 198
+            },
+            {
+                "firstIndex": 468,
+                "indexCount": 12
+            },
+            {
+                "firstIndex": 480,
+                "indexCount": 45
+            }
+        ]
+    },
+    "renderBatches": [
+        {
+            "nativeBatchIndex": 0,
+            "sectionIndex": 0,
+            "priority": 0,
+            "materialLayer": 0,
+            "material": {
+                "blendMode": "Opaque",
+                "twoSided": false,
+                "unlit": false,
+                "depthTest": true,
+                "depthWrite": true
+            },
+            "shader": {
+                "nativeShaderId": 0,
+                "textureCount": 1,
+                "vertexShader": "Diffuse_T1",
+                "pixelShader": "Combiners_Opaque",
+                "edgeFade": false,
+                "vertexCoordinates": [
+                    {
+                        "source": "UV0",
+                        "transformSlot": "First"
+                    },
+                    {
+                        "source": "ConstantZero",
+                        "transformSlot": "None"
+                    },
+                    {
+                        "source": "ConstantZero",
+                        "transformSlot": "None"
+                    }
+                ],
+                "pixelCoordinateOutputs": [
+                    0,
+                    1,
+                    2,
+                    1
+                ],
+                "diffuse": {
+                    "textureRgbMask": 1,
+                    "textureAlphaMask": 0,
+                    "textureWeightMask": 0
+                },
+                "discardAlpha": {
+                    "textureRgbMask": 0,
+                    "textureAlphaMask": 0,
+                    "textureWeightMask": 0
+                },
+                "specular": {
+                    "textureRgbMask": 0,
+                    "textureAlphaMask": 0,
+                    "textureWeightMask": 0
+                },
+                "allDependencies": {
+                    "textureRgbMask": 1,
+                    "textureAlphaMask": 0,
+                    "textureWeightMask": 0
+                },
+                "effectivePreviewDependencies": {
+                    "textureRgbMask": 1,
+                    "textureAlphaMask": 0,
+                    "textureWeightMask": 0
+                },
+                "canDiscard": false
+            },
+            "textureBindings": [
+                {
+                    "slot": 0,
+                    "fileDataId": 190374,
+                    "filename": "",
+                    "addressU": "Clamp",
+                    "addressV": "Clamp",
+                    "coordinates": {
+                        "source": "UV0",
+                        "transformSlot": "First"
+                    },
+                    "diffuseUsage": {
+                        "rgb": true,
+                        "alpha": false
+                    },
+                    "discardAlphaUsage": {
+                        "rgb": false,
+                        "alpha": false
+                    },
+                    "specularUsage": {
+                        "rgb": false,
+                        "alpha": false
+                    },
+                    "effectivePreviewUsage": {
+                        "rgb": true,
+                        "alpha": false
+                    }
+                }
+            ],
+            "fullyResolved": true,
+            "undeclaredCalculationTextureMask": 0,
+            "undeclaredPreviewTextureMask": 0
+        },
+        {
+            "nativeBatchIndex": 1,
+            "sectionIndex": 1,
+            "priority": 0,
+            "materialLayer": 0,
+            "material": {
+                "blendMode": "Masked",
+                "twoSided": true,
+                "unlit": false,
+                "depthTest": true,
+                "depthWrite": true
+            },
+            "shader": {
+                "nativeShaderId": 16,
+                "textureCount": 1,
+                "vertexShader": "Diffuse_T1",
+                "pixelShader": "Combiners_Mod",
+                "edgeFade": false,
+                "vertexCoordinates": [
+                    {
+                        "source": "UV0",
+                        "transformSlot": "First"
+                    },
+                    {
+                        "source": "ConstantZero",
+                        "transformSlot": "None"
+                    },
+                    {
+                        "source": "ConstantZero",
+                        "transformSlot": "None"
+                    }
+                ],
+                "pixelCoordinateOutputs": [
+                    0,
+                    1,
+                    2,
+                    1
+                ],
+                "diffuse": {
+                    "textureRgbMask": 1,
+                    "textureAlphaMask": 0,
+                    "textureWeightMask": 0
+                },
+                "discardAlpha": {
+                    "textureRgbMask": 0,
+                    "textureAlphaMask": 1,
+                    "textureWeightMask": 0
+                },
+                "specular": {
+                    "textureRgbMask": 0,
+                    "textureAlphaMask": 0,
+                    "textureWeightMask": 0
+                },
+                "allDependencies": {
+                    "textureRgbMask": 1,
+                    "textureAlphaMask": 1,
+                    "textureWeightMask": 0
+                },
+                "effectivePreviewDependencies": {
+                    "textureRgbMask": 1,
+                    "textureAlphaMask": 1,
+                    "textureWeightMask": 0
+                },
+                "canDiscard": true
+            },
+            "textureBindings": [
+                {
+                    "slot": 0,
+                    "fileDataId": 190416,
+                    "filename": "",
+                    "addressU": "Clamp",
+                    "addressV": "Clamp",
+                    "coordinates": {
+                        "source": "UV0",
+                        "transformSlot": "First"
+                    },
+                    "diffuseUsage": {
+                        "rgb": true,
+                        "alpha": false
+                    },
+                    "discardAlphaUsage": {
+                        "rgb": false,
+                        "alpha": true
+                    },
+                    "specularUsage": {
+                        "rgb": false,
+                        "alpha": false
+                    },
+                    "effectivePreviewUsage": {
+                        "rgb": true,
+                        "alpha": true
+                    }
+                }
+            ],
+            "fullyResolved": true,
+            "undeclaredCalculationTextureMask": 0,
+            "undeclaredPreviewTextureMask": 0
+        },
+        {
+            "nativeBatchIndex": 2,
+            "sectionIndex": 2,
+            "priority": 0,
+            "materialLayer": 0,
+            "material": {
+                "blendMode": "Masked",
+                "twoSided": true,
+                "unlit": false,
+                "depthTest": true,
+                "depthWrite": true
+            },
+            "shader": {
+                "nativeShaderId": 16,
+                "textureCount": 1,
+                "vertexShader": "Diffuse_T1",
+                "pixelShader": "Combiners_Mod",
+                "edgeFade": false,
+                "vertexCoordinates": [
+                    {
+                        "source": "UV0",
+                        "transformSlot": "First"
+                    },
+                    {
+                        "source": "ConstantZero",
+                        "transformSlot": "None"
+                    },
+                    {
+                        "source": "ConstantZero",
+                        "transformSlot": "None"
+                    }
+                ],
+                "pixelCoordinateOutputs": [
+                    0,
+                    1,
+                    2,
+                    1
+                ],
+                "diffuse": {
+                    "textureRgbMask": 1,
+                    "textureAlphaMask": 0,
+                    "textureWeightMask": 0
+                },
+                "discardAlpha": {
+                    "textureRgbMask": 0,
+                    "textureAlphaMask": 1,
+                    "textureWeightMask": 0
+                },
+                "specular": {
+                    "textureRgbMask": 0,
+                    "textureAlphaMask": 0,
+                    "textureWeightMask": 0
+                },
+                "allDependencies": {
+                    "textureRgbMask": 1,
+                    "textureAlphaMask": 1,
+                    "textureWeightMask": 0
+                },
+                "effectivePreviewDependencies": {
+                    "textureRgbMask": 1,
+                    "textureAlphaMask": 1,
+                    "textureWeightMask": 0
+                },
+                "canDiscard": true
+            },
+            "textureBindings": [
+                {
+                    "slot": 0,
+                    "fileDataId": 191272,
+                    "filename": "",
+                    "addressU": "Clamp",
+                    "addressV": "Clamp",
+                    "coordinates": {
+                        "source": "UV0",
+                        "transformSlot": "First"
+                    },
+                    "diffuseUsage": {
+                        "rgb": true,
+                        "alpha": false
+                    },
+                    "discardAlphaUsage": {
+                        "rgb": false,
+                        "alpha": true
+                    },
+                    "specularUsage": {
+                        "rgb": false,
+                        "alpha": false
+                    },
+                    "effectivePreviewUsage": {
+                        "rgb": true,
+                        "alpha": true
+                    }
+                }
+            ],
+            "fullyResolved": true,
+            "undeclaredCalculationTextureMask": 0,
+            "undeclaredPreviewTextureMask": 0
+        },
+        {
+            "nativeBatchIndex": 3,
+            "sectionIndex": 3,
+            "priority": 0,
+            "materialLayer": 0,
+            "material": {
+                "blendMode": "Masked",
+                "twoSided": true,
+                "unlit": false,
+                "depthTest": true,
+                "depthWrite": true
+            },
+            "shader": {
+                "nativeShaderId": 16,
+                "textureCount": 1,
+                "vertexShader": "Diffuse_T1",
+                "pixelShader": "Combiners_Mod",
+                "edgeFade": false,
+                "vertexCoordinates": [
+                    {
+                        "source": "UV0",
+                        "transformSlot": "First"
+                    },
+                    {
+                        "source": "ConstantZero",
+                        "transformSlot": "None"
+                    },
+                    {
+                        "source": "ConstantZero",
+                        "transformSlot": "None"
+                    }
+                ],
+                "pixelCoordinateOutputs": [
+                    0,
+                    1,
+                    2,
+                    1
+                ],
+                "diffuse": {
+                    "textureRgbMask": 1,
+                    "textureAlphaMask": 0,
+                    "textureWeightMask": 0
+                },
+                "discardAlpha": {
+                    "textureRgbMask": 0,
+                    "textureAlphaMask": 1,
+                    "textureWeightMask": 0
+                },
+                "specular": {
+                    "textureRgbMask": 0,
+                    "textureAlphaMask": 0,
+                    "textureWeightMask": 0
+                },
+                "allDependencies": {
+                    "textureRgbMask": 1,
+                    "textureAlphaMask": 1,
+                    "textureWeightMask": 0
+                },
+                "effectivePreviewDependencies": {
+                    "textureRgbMask": 1,
+                    "textureAlphaMask": 1,
+                    "textureWeightMask": 0
+                },
+                "canDiscard": true
+            },
+            "textureBindings": [
+                {
+                    "slot": 0,
+                    "fileDataId": 190374,
+                    "filename": "",
+                    "addressU": "Clamp",
+                    "addressV": "Clamp",
+                    "coordinates": {
+                        "source": "UV0",
+                        "transformSlot": "First"
+                    },
+                    "diffuseUsage": {
+                        "rgb": true,
+                        "alpha": false
+                    },
+                    "discardAlphaUsage": {
+                        "rgb": false,
+                        "alpha": true
+                    },
+                    "specularUsage": {
+                        "rgb": false,
+                        "alpha": false
+                    },
+                    "effectivePreviewUsage": {
+                        "rgb": true,
+                        "alpha": true
+                    }
+                }
+            ],
+            "fullyResolved": true,
+            "undeclaredCalculationTextureMask": 0,
+            "undeclaredPreviewTextureMask": 0
+        }
+    ],
+    "textures": [
+        {
+            "fileDataId": 190374,
+            "relativePath": "world/azeroth/swamposorrow/passivedoodads/plants/swampcanopytree01_trunk.blp",
+            "magic": "BLP2",
+            "contentType": "Direct",
+            "encoding": "Dxt",
+            "alphaDepth": 8,
+            "alphaEncoding": 7,
+            "hasMipmaps": 1,
+            "width": 1024,
+            "height": 1024,
+            "mipmaps": [
+                {
+                    "level": 0,
+                    "width": 1024,
+                    "height": 1024,
+                    "decodedSizeBytes": 4194304,
+                    "pixelChecksum": "54c1d293a55c0b4e"
+                },
+                {
+                    "level": 1,
+                    "width": 512,
+                    "height": 512,
+                    "decodedSizeBytes": 1048576,
+                    "pixelChecksum": "02f9d56741078e7e"
+                },
+                {
+                    "level": 2,
+                    "width": 256,
+                    "height": 256,
+                    "decodedSizeBytes": 262144,
+                    "pixelChecksum": "ce806ac20239221a"
+                },
+                {
+                    "level": 3,
+                    "width": 128,
+                    "height": 128,
+                    "decodedSizeBytes": 65536,
+                    "pixelChecksum": "5bdb3a03456837b3"
+                },
+                {
+                    "level": 4,
+                    "width": 64,
+                    "height": 64,
+                    "decodedSizeBytes": 16384,
+                    "pixelChecksum": "cff5006b7ecd7d4d"
+                },
+                {
+                    "level": 5,
+                    "width": 32,
+                    "height": 32,
+                    "decodedSizeBytes": 4096,
+                    "pixelChecksum": "d72c44f945208498"
+                },
+                {
+                    "level": 6,
+                    "width": 16,
+                    "height": 16,
+                    "decodedSizeBytes": 1024,
+                    "pixelChecksum": "202c0501a5741df5"
+                },
+                {
+                    "level": 7,
+                    "width": 8,
+                    "height": 8,
+                    "decodedSizeBytes": 256,
+                    "pixelChecksum": "bebe1dd93f7426ac"
+                },
+                {
+                    "level": 8,
+                    "width": 4,
+                    "height": 4,
+                    "decodedSizeBytes": 64,
+                    "pixelChecksum": "ff6a44d16946722d"
+                },
+                {
+                    "level": 9,
+                    "width": 2,
+                    "height": 2,
+                    "decodedSizeBytes": 16,
+                    "pixelChecksum": "fb6b0009883166f7"
+                },
+                {
+                    "level": 10,
+                    "width": 1,
+                    "height": 1,
+                    "decodedSizeBytes": 4,
+                    "pixelChecksum": "fb77660de73ce554"
+                }
+            ]
+        },
+        {
+            "fileDataId": 190416,
+            "relativePath": "world/azeroth/swamposorrow/passivedoodads/trees/swampcanopytree01_canopy.blp",
+            "magic": "BLP2",
+            "contentType": "Direct",
+            "encoding": "Dxt",
+            "alphaDepth": 8,
+            "alphaEncoding": 7,
+            "hasMipmaps": 1,
+            "width": 1024,
+            "height": 1024,
+            "mipmaps": [
+                {
+                    "level": 0,
+                    "width": 1024,
+                    "height": 1024,
+                    "decodedSizeBytes": 4194304,
+                    "pixelChecksum": "7de24de81bb80372"
+                },
+                {
+                    "level": 1,
+                    "width": 512,
+                    "height": 512,
+                    "decodedSizeBytes": 1048576,
+                    "pixelChecksum": "ace8f3963f266fd7"
+                },
+                {
+                    "level": 2,
+                    "width": 256,
+                    "height": 256,
+                    "decodedSizeBytes": 262144,
+                    "pixelChecksum": "0a99d2c19a9a43e9"
+                },
+                {
+                    "level": 3,
+                    "width": 128,
+                    "height": 128,
+                    "decodedSizeBytes": 65536,
+                    "pixelChecksum": "b3ba8080e971e5bd"
+                },
+                {
+                    "level": 4,
+                    "width": 64,
+                    "height": 64,
+                    "decodedSizeBytes": 16384,
+                    "pixelChecksum": "a64b099676683142"
+                },
+                {
+                    "level": 5,
+                    "width": 32,
+                    "height": 32,
+                    "decodedSizeBytes": 4096,
+                    "pixelChecksum": "911d4e8d927913d4"
+                },
+                {
+                    "level": 6,
+                    "width": 16,
+                    "height": 16,
+                    "decodedSizeBytes": 1024,
+                    "pixelChecksum": "dcaf12eec9d20240"
+                },
+                {
+                    "level": 7,
+                    "width": 8,
+                    "height": 8,
+                    "decodedSizeBytes": 256,
+                    "pixelChecksum": "8f034c42fb64e9fd"
+                },
+                {
+                    "level": 8,
+                    "width": 4,
+                    "height": 4,
+                    "decodedSizeBytes": 64,
+                    "pixelChecksum": "3b67c5fbd63f752e"
+                },
+                {
+                    "level": 9,
+                    "width": 2,
+                    "height": 2,
+                    "decodedSizeBytes": 16,
+                    "pixelChecksum": "b4de539b06a6eae6"
+                },
+                {
+                    "level": 10,
+                    "width": 1,
+                    "height": 1,
+                    "decodedSizeBytes": 4,
+                    "pixelChecksum": "daff5d8b4642aa26"
+                }
+            ]
+        },
+        {
+            "fileDataId": 191272,
+            "relativePath": "world/environment/doodad/swampofsorrows/canopytrees/texture/justin/swampcanopytree01_vines.blp",
+            "magic": "BLP2",
+            "contentType": "Direct",
+            "encoding": "Dxt",
+            "alphaDepth": 8,
+            "alphaEncoding": 7,
+            "hasMipmaps": 1,
+            "width": 512,
+            "height": 1024,
+            "mipmaps": [
+                {
+                    "level": 0,
+                    "width": 512,
+                    "height": 1024,
+                    "decodedSizeBytes": 2097152,
+                    "pixelChecksum": "75b9209cc960362d"
+                },
+                {
+                    "level": 1,
+                    "width": 256,
+                    "height": 512,
+                    "decodedSizeBytes": 524288,
+                    "pixelChecksum": "27579d4f18ec76f2"
+                },
+                {
+                    "level": 2,
+                    "width": 128,
+                    "height": 256,
+                    "decodedSizeBytes": 131072,
+                    "pixelChecksum": "4c304f1792dd91bb"
+                },
+                {
+                    "level": 3,
+                    "width": 64,
+                    "height": 128,
+                    "decodedSizeBytes": 32768,
+                    "pixelChecksum": "7f70cb4af84ad4cf"
+                },
+                {
+                    "level": 4,
+                    "width": 32,
+                    "height": 64,
+                    "decodedSizeBytes": 8192,
+                    "pixelChecksum": "64617c2e22399c3a"
+                },
+                {
+                    "level": 5,
+                    "width": 16,
+                    "height": 32,
+                    "decodedSizeBytes": 2048,
+                    "pixelChecksum": "bbfcc8112beda6dc"
+                },
+                {
+                    "level": 6,
+                    "width": 8,
+                    "height": 16,
+                    "decodedSizeBytes": 512,
+                    "pixelChecksum": "07b4d3350b7e13d9"
+                },
+                {
+                    "level": 7,
+                    "width": 4,
+                    "height": 8,
+                    "decodedSizeBytes": 128,
+                    "pixelChecksum": "75d96f37ccf557d4"
+                },
+                {
+                    "level": 8,
+                    "width": 2,
+                    "height": 4,
+                    "decodedSizeBytes": 32,
+                    "pixelChecksum": "9845f077a0a01b0d"
+                },
+                {
+                    "level": 9,
+                    "width": 1,
+                    "height": 2,
+                    "decodedSizeBytes": 8,
+                    "pixelChecksum": "9c8249a23af7d14f"
+                },
+                {
+                    "level": 10,
+                    "width": 1,
+                    "height": 1,
+                    "decodedSizeBytes": 4,
+                    "pixelChecksum": "a849f491722c098d"
+                }
+            ]
+        }
+    ],
+    "exports": {
+        "files": [
+            {
+                "relativePath": "swampsorrowcanopytree02.mtl",
+                "fileType": "mtl",
+                "sizeBytes": 630,
+                "checksum": "d5f2116d229d34d7"
+            },
+            {
+                "relativePath": "swampsorrowcanopytree02.obj",
+                "fileType": "obj",
+                "sizeBytes": 27165,
+                "checksum": "8f2a929a4ac58ec7"
+            },
+            {
+                "relativePath": "textures/190374.tga",
+                "fileType": "tga",
+                "sizeBytes": 4194322,
+                "checksum": "cfe3db4e9f8c2f68"
+            },
+            {
+                "relativePath": "textures/190416.tga",
+                "fileType": "tga",
+                "sizeBytes": 4194322,
+                "checksum": "c2d0e1e8d6037760"
+            },
+            {
+                "relativePath": "textures/191272.tga",
+                "fileType": "tga",
+                "sizeBytes": 2097170,
+                "checksum": "a209ea760656b475"
+            }
+        ]
+    }
+}

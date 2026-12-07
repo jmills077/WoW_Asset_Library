@@ -1,0 +1,277 @@
+{
+    "schemaVersion": 1,
+    "checksumAlgorithm": "fnv1a64",
+    "assetName": "DesolaceRock01",
+    "modelRelativePath": "world/kalimdor/desolace/passivedoodads/rocks/desolacerock01.m2",
+    "nativeResources": [
+        {
+            "relativePath": "world/kalimdor/desolace/passivedoodads/rocks/desolacerock01.blp",
+            "resourceType": "BLP",
+            "fileDataId": 201609,
+            "sizeBytes": 700236,
+            "checksum": "14ab1cc3f8c3f500"
+        },
+        {
+            "relativePath": "world/kalimdor/desolace/passivedoodads/rocks/desolacerock01.m2",
+            "resourceType": "M2",
+            "fileDataId": 201610,
+            "sizeBytes": 11264,
+            "checksum": "8d86065e4fdc27f3"
+        },
+        {
+            "relativePath": "world/kalimdor/desolace/passivedoodads/rocks/desolacerock01.manifest.json",
+            "resourceType": "Manifest",
+            "fileDataId": null,
+            "sizeBytes": 211,
+            "checksum": "73cfe72b13c8c3a0"
+        },
+        {
+            "relativePath": "world/kalimdor/desolace/passivedoodads/rocks/desolacerock0100.skin",
+            "resourceType": "SKIN",
+            "fileDataId": 507026,
+            "sizeBytes": 3216,
+            "checksum": "d30641736304bba2"
+        }
+    ],
+    "geometry": {
+        "vertexCount": 191,
+        "indexCount": 948,
+        "triangleCount": 316,
+        "boundsMin": [
+            -3.4631094932556152,
+            -9.65804672241211,
+            -0.44680505990982056
+        ],
+        "boundsMax": [
+            2.9132914543151855,
+            9.621526718139648,
+            13.209149360656738
+        ],
+        "positionsChecksum": "c897d2a8c8c194ec",
+        "normalsChecksum": "71c03901738dc953",
+        "uv0Checksum": "4252ca99668f88bc",
+        "uv1Checksum": "d12775e67a671885",
+        "indicesChecksum": "32f6d13c996e228f",
+        "sections": [
+            {
+                "firstIndex": 0,
+                "indexCount": 948
+            }
+        ]
+    },
+    "renderBatches": [
+        {
+            "nativeBatchIndex": 0,
+            "sectionIndex": 0,
+            "priority": 0,
+            "materialLayer": 0,
+            "material": {
+                "blendMode": "Opaque",
+                "twoSided": false,
+                "unlit": false,
+                "depthTest": true,
+                "depthWrite": true
+            },
+            "shader": {
+                "nativeShaderId": 0,
+                "textureCount": 1,
+                "vertexShader": "Diffuse_T1",
+                "pixelShader": "Combiners_Opaque",
+                "edgeFade": false,
+                "vertexCoordinates": [
+                    {
+                        "source": "UV0",
+                        "transformSlot": "First"
+                    },
+                    {
+                        "source": "ConstantZero",
+                        "transformSlot": "None"
+                    },
+                    {
+                        "source": "ConstantZero",
+                        "transformSlot": "None"
+                    }
+                ],
+                "pixelCoordinateOutputs": [
+                    0,
+                    1,
+                    2,
+                    1
+                ],
+                "diffuse": {
+                    "textureRgbMask": 1,
+                    "textureAlphaMask": 0,
+                    "textureWeightMask": 0
+                },
+                "discardAlpha": {
+                    "textureRgbMask": 0,
+                    "textureAlphaMask": 0,
+                    "textureWeightMask": 0
+                },
+                "specular": {
+                    "textureRgbMask": 0,
+                    "textureAlphaMask": 0,
+                    "textureWeightMask": 0
+                },
+                "allDependencies": {
+                    "textureRgbMask": 1,
+                    "textureAlphaMask": 0,
+                    "textureWeightMask": 0
+                },
+                "effectivePreviewDependencies": {
+                    "textureRgbMask": 1,
+                    "textureAlphaMask": 0,
+                    "textureWeightMask": 0
+                },
+                "canDiscard": false
+            },
+            "textureBindings": [
+                {
+                    "slot": 0,
+                    "fileDataId": 201609,
+                    "filename": "",
+                    "addressU": "Repeat",
+                    "addressV": "Repeat",
+                    "coordinates": {
+                        "source": "UV0",
+                        "transformSlot": "First"
+                    },
+                    "diffuseUsage": {
+                        "rgb": true,
+                        "alpha": false
+                    },
+                    "discardAlphaUsage": {
+                        "rgb": false,
+                        "alpha": false
+                    },
+                    "specularUsage": {
+                        "rgb": false,
+                        "alpha": false
+                    },
+                    "effectivePreviewUsage": {
+                        "rgb": true,
+                        "alpha": false
+                    }
+                }
+            ],
+            "fullyResolved": true,
+            "undeclaredCalculationTextureMask": 0,
+            "undeclaredPreviewTextureMask": 0
+        }
+    ],
+    "textures": [
+        {
+            "fileDataId": 201609,
+            "relativePath": "world/kalimdor/desolace/passivedoodads/rocks/desolacerock01.blp",
+            "magic": "BLP2",
+            "contentType": "Direct",
+            "encoding": "Dxt",
+            "alphaDepth": 0,
+            "alphaEncoding": 0,
+            "hasMipmaps": 1,
+            "width": 1024,
+            "height": 1024,
+            "mipmaps": [
+                {
+                    "level": 0,
+                    "width": 1024,
+                    "height": 1024,
+                    "decodedSizeBytes": 4194304,
+                    "pixelChecksum": "70ca2bf6f357e0e8"
+                },
+                {
+                    "level": 1,
+                    "width": 512,
+                    "height": 512,
+                    "decodedSizeBytes": 1048576,
+                    "pixelChecksum": "ccbd5ea8161dce0a"
+                },
+                {
+                    "level": 2,
+                    "width": 256,
+                    "height": 256,
+                    "decodedSizeBytes": 262144,
+                    "pixelChecksum": "d2e34b570e54e6ba"
+                },
+                {
+                    "level": 3,
+                    "width": 128,
+                    "height": 128,
+                    "decodedSizeBytes": 65536,
+                    "pixelChecksum": "fdf270964b37a609"
+                },
+                {
+                    "level": 4,
+                    "width": 64,
+                    "height": 64,
+                    "decodedSizeBytes": 16384,
+                    "pixelChecksum": "2b06a136b98f6e72"
+                },
+                {
+                    "level": 5,
+                    "width": 32,
+                    "height": 32,
+                    "decodedSizeBytes": 4096,
+                    "pixelChecksum": "f448a3cf32588a5e"
+                },
+                {
+                    "level": 6,
+                    "width": 16,
+                    "height": 16,
+                    "decodedSizeBytes": 1024,
+                    "pixelChecksum": "0325bfee80cd1120"
+                },
+                {
+                    "level": 7,
+                    "width": 8,
+                    "height": 8,
+                    "decodedSizeBytes": 256,
+                    "pixelChecksum": "6ff201515718fde6"
+                },
+                {
+                    "level": 8,
+                    "width": 4,
+                    "height": 4,
+                    "decodedSizeBytes": 64,
+                    "pixelChecksum": "bcfceed179585300"
+                },
+                {
+                    "level": 9,
+                    "width": 2,
+                    "height": 2,
+                    "decodedSizeBytes": 16,
+                    "pixelChecksum": "838010be8aad38df"
+                },
+                {
+                    "level": 10,
+                    "width": 1,
+                    "height": 1,
+                    "decodedSizeBytes": 4,
+                    "pixelChecksum": "dd9f800c8a3a6b4a"
+                }
+            ]
+        }
+    ],
+    "exports": {
+        "files": [
+            {
+                "relativePath": "desolacerock01.mtl",
+                "fileType": "mtl",
+                "sizeBytes": 178,
+                "checksum": "b6f957e766a2eb64"
+            },
+            {
+                "relativePath": "desolacerock01.obj",
+                "fileType": "obj",
+                "sizeBytes": 31089,
+                "checksum": "039ae18c92502ed9"
+            },
+            {
+                "relativePath": "textures/201609.tga",
+                "fileType": "tga",
+                "sizeBytes": 4194322,
+                "checksum": "0823c941a59ec9b2"
+            }
+        ]
+    }
+}

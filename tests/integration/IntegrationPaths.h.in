@@ -1,0 +1,6 @@
+#pragma once
+namespace wow::regression::config
+{
+    inline constexpr auto assetRoot = R"wow(@WOW_INTEGRATION_ROOT@)wow";
+    inline constexpr auto baselineRoot = R"wow(@PROJECT_SOURCE_DIR@/tests/regression/baselines)wow";
+}

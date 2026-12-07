@@ -89,3 +89,10 @@ target_link_libraries(wow_asset_tests PRIVATE
 include(GoogleTest)
 
 gtest_discover_tests(wow_asset_tests)
+# Real-asset tests are opt-in and require the unit-test infrastructure.
+option(WOW_BUILD_INTEGRATION_TESTS "Build real-asset regression tests" OFF)
+set(WOW_REGRESSION_ASSET_ROOT "${PROJECT_SOURCE_DIR}/resources/models/wow.export"
+    CACHE PATH "Root of native wow.export assets")
+if(WOW_BUILD_INTEGRATION_TESTS)
+    add_subdirectory(integration)
+endif()
