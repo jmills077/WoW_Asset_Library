@@ -40,6 +40,7 @@ add_executable(wow_asset_tests
     assembly/M2RenderBatchResolverTests.cpp
     assembly/M2ModelAssemblerTests.cpp
     exporters/ObjWriterTests.cpp
+    exporters/ObjMaterialMapperTests.cpp
     core/ResultTests.cpp
     io/BinaryFileTests.cpp
     io/BinaryReaderTests.cpp

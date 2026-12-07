@@ -13,6 +13,7 @@
     assembly/M2RenderBatchResolver.cpp
     assembly/M2ModelAssembler.cpp
     exporters/ObjWriter.cpp
+    exporters/ObjMaterialMapper.cpp
     io/BinaryFile.cpp
     io/BinaryReader.cpp
     io/ChunkReader.cpp

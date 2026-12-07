@@ -1,0 +1,497 @@
+#include "wow/exporters/ObjMaterialMapper.h"
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "wow/core/Error.h"
+#include "wow/core/ErrorCode.h"
+
+#include "wow/assets/BlendMode.h"
+#include "wow/assets/RenderBatch.h"
+#include "wow/assets/TextureBinding.h"
+#include "wow/assets/TextureReference.h"
+#include "wow/assets/TextureCoordinateSource.h"
+#include "wow/assets/TextureAddressMode.h"
+
+namespace wow::exporters
+{
+    namespace
+    {
+        core::Error makeBatchError(
+            std::size_t batchIndex,
+            std::string_view message)
+        {
+            return core::Error
+            {
+                core::ErrorCode::UnsupportedFormat,
+
+                "OBJ render batch " +
+                    std::to_string(batchIndex) +
+                    ": " +
+                    std::string(message),
+
+                std::nullopt
+            };
+        }
+
+        core::Error makeSectionError(
+            std::size_t sectionIndex,
+            std::string_view message)
+        {
+            return core::Error
+            {
+                core::ErrorCode::UnsupportedFormat,
+
+                "OBJ mesh section " +
+                    std::to_string(sectionIndex) +
+                    ": " +
+                    std::string(message),
+
+                std::nullopt
+            };
+        }
+
+        bool isSupportedAddressMode(
+            assets::TextureAddressMode mode) noexcept
+        {
+            return mode ==
+                assets::TextureAddressMode::Clamp ||
+                mode ==
+                assets::TextureAddressMode::Repeat;
+        }
+
+        core::Result<void> validateSectionCoverage(
+            const assets::ModelAsset& model)
+        {
+            const auto sections = model.sections();
+
+            struct SectionRange
+            {
+                std::size_t sectionIndex;
+                std::size_t firstIndex;
+                std::size_t endIndex;
+            };
+
+            std::vector<SectionRange> ranges;
+
+            ranges.reserve(sections.size());
+
+            for (std::size_t i = 0;
+                i < sections.size();
+                ++i)
+            {
+                const auto& section = sections[i];
+
+                if (section.empty())
+                {
+                    return core::Result<void>::failure(
+                        makeSectionError(
+                            i,
+                            "Empty sections are not supported"));
+                }
+
+                const auto first =
+                    static_cast<std::size_t>(
+                        section.firstIndex);
+
+                ranges.push_back(
+                    SectionRange
+                    {
+                        i,
+                        first,
+                        first + section.indexCount
+                    });
+            }
+
+            std::sort(
+                ranges.begin(),
+                ranges.end(),
+
+                [](const SectionRange& lhs,
+                    const SectionRange& rhs)
+                {
+                    return lhs.firstIndex <
+                        rhs.firstIndex;
+                });
+
+            std::size_t expectedFirstIndex = 0;
+
+            for (const auto& range : ranges)
+            {
+                if (range.firstIndex <
+                    expectedFirstIndex)
+                {
+                    return core::Result<void>::failure(
+                        makeSectionError(
+                            range.sectionIndex,
+                            "Overlapping section ranges"));
+                }
+
+                if (range.firstIndex >
+                    expectedFirstIndex)
+                {
+                    return core::Result<void>::failure(
+                        makeSectionError(
+                            range.sectionIndex,
+                            "Gap in section coverage"));
+                }
+
+                expectedFirstIndex = range.endIndex;
+            }
+
+            if (expectedFirstIndex != model.indexCount())
+            {
+                return core::Result<void>::failure(
+                    core::Error
+                    {
+                        core::ErrorCode::UnsupportedFormat,
+                        "OBJ mesh sections do not cover "
+                        "the complete index buffer",
+                        std::nullopt
+                    });
+            }
+
+            return core::Result<void>::success();
+        }
+
+        core::Result<void> validateBatch(
+            const assets::RenderBatch& batch,
+            std::size_t batchIndex)
+        {
+            const auto& material = batch.material;
+
+            if (material.blendMode !=
+                assets::BlendMode::Opaque &&
+                material.blendMode !=
+                assets::BlendMode::Masked)
+            {
+                return core::Result<void>::failure(
+                    makeBatchError(
+                        batchIndex,
+                        "Unsupported blend mode"));
+            }
+
+            if (!material.depthTest ||
+                !material.depthWrite)
+            {
+                return core::Result<void>::failure(
+                    makeBatchError(
+                        batchIndex,
+                        "Unsupported depth configuration"));
+            }
+
+            if (batch.textureBindingCount() != 1)
+            {
+                return core::Result<void>::failure(
+                    makeBatchError(
+                        batchIndex,
+                        "Exactly one texture binding "
+                        "is required"));
+            }
+
+            const auto& binding =
+                batch.textureBindings.front();
+
+            if (binding.slot != 0)
+            {
+                return core::Result<void>::failure(
+                    makeBatchError(
+                        batchIndex,
+                        "Expected texture slot zero"));
+            }
+
+            if (!binding.hasTextureIdentity())
+            {
+                return core::Result<void>::failure(
+                    makeBatchError(
+                        batchIndex,
+                        "Texture identity is unresolved"));
+            }
+
+            if (binding.coordinates.source !=
+                assets::TextureCoordinateSource::UV0)
+            {
+                return core::Result<void>::failure(
+                    makeBatchError(
+                        batchIndex,
+                        "Only UV0 coordinates are supported"));
+            }
+
+            if (!isSupportedAddressMode(
+                binding.sampler.addressU) ||
+                !isSupportedAddressMode(
+                    binding.sampler.addressV))
+            {
+                return core::Result<void>::failure(
+                    makeBatchError(
+                        batchIndex,
+                        "Unsupported texture address mode"));
+            }
+
+            if (!binding.diffuseUsage.rgb ||
+                !binding.effectivePreviewUsage.rgb)
+            {
+                return core::Result<void>::failure(
+                    makeBatchError(
+                        batchIndex,
+                        "Expected diffuse RGB texture usage"));
+            }
+
+            if (binding.specularUsage.isUsed())
+            {
+                return core::Result<void>::failure(
+                    makeBatchError(
+                        batchIndex,
+                        "Specular texture calculations "
+                        "are not supported"));
+            }
+
+            if (material.blendMode ==
+                assets::BlendMode::Masked)
+            {
+                if (!binding.discardAlphaUsage.alpha ||
+                    !binding.effectivePreviewUsage.alpha)
+                {
+                    return core::Result<void>::failure(
+                        makeBatchError(
+                            batchIndex,
+                            "Masked material requires "
+                            "texture alpha usage"));
+                }
+            }
+            else if (binding.effectivePreviewUsage.alpha)
+            {
+                return core::Result<void>::failure(
+                    makeBatchError(
+                        batchIndex,
+                        "Unsupported opaque alpha usage"));
+            }
+
+            return core::Result<void>::success();
+        }
+
+        bool sameTextureIdentity(
+            const assets::TextureReference& lhs,
+            const assets::TextureReference& rhs) noexcept
+        {
+            if (lhs.hasFileDataId() &&
+                rhs.hasFileDataId())
+            {
+                return lhs.fileDataId ==
+                    rhs.fileDataId;
+            }
+
+            if (lhs.hasFileDataId() ||
+                rhs.hasFileDataId())
+            {
+                return false;
+            }
+
+            return lhs.hasFilename() &&
+                rhs.hasFilename() &&
+                lhs.filename == rhs.filename;
+        }
+
+        std::string makeTexturePath(
+            const assets::TextureReference& reference,
+            std::size_t resourceIndex)
+        {
+            if (reference.hasFileDataId())
+            {
+                return "textures/" +
+                    std::to_string(
+                        *reference.fileDataId) +
+                    ".tga";
+            }
+
+            return "textures/legacy_" +
+                std::to_string(resourceIndex) +
+                ".tga";
+        }
+
+        std::size_t findOrAddTexture(
+            ObjMaterialMapping& mapping,
+            const assets::TextureReference& reference)
+        {
+            for (std::size_t i = 0;
+                i < mapping.textures.size();
+                ++i)
+            {
+                if (sameTextureIdentity(
+                    mapping.textures[i].reference,
+                    reference))
+                {
+                    return i;
+                }
+            }
+
+            const auto resourceIndex =
+                mapping.textures.size();
+
+            mapping.textures.push_back(
+                ObjTextureResource
+                {
+                    reference,
+
+                    makeTexturePath(
+                        reference,
+                        resourceIndex)
+                });
+
+            return resourceIndex;
+        }
+    }
+
+    core::Result<ObjMaterialMapping>
+        ObjMaterialMapper::map(
+            const assets::ModelAsset& model)
+    {
+        const auto coverageResult =
+            validateSectionCoverage(model);
+
+        if (!coverageResult)
+        {
+            return core::Result<
+                ObjMaterialMapping>::failure(
+                    coverageResult.error());
+        }
+
+        const auto sections = model.sections();
+
+        const auto batches = model.renderBatches();
+
+        std::vector<std::optional<std::size_t>>
+            sectionBatches(sections.size());
+
+        for (std::size_t i = 0;
+            i < batches.size();
+            ++i)
+        {
+            const auto& batch = batches[i];
+
+            const auto sectionIndex =
+                batch.sectionIndex;
+
+            if (sectionIndex >= sections.size())
+            {
+                return core::Result<
+                    ObjMaterialMapping>::failure(
+                        makeBatchError(
+                            i,
+                            "Invalid section reference"));
+            }
+
+            if (sectionBatches[sectionIndex]
+                .has_value())
+            {
+                return core::Result<
+                    ObjMaterialMapping>::failure(
+                        makeSectionError(
+                            sectionIndex,
+                            "Multiple render batches "
+                            "are not supported"));
+            }
+
+            const auto batchResult =
+                validateBatch(batch, i);
+
+            if (!batchResult)
+            {
+                return core::Result<
+                    ObjMaterialMapping>::failure(
+                        batchResult.error());
+            }
+
+            sectionBatches[sectionIndex] = i;
+        }
+
+        for (std::size_t i = 0;
+            i < sectionBatches.size();
+            ++i)
+        {
+            if (!sectionBatches[i].has_value())
+            {
+                return core::Result<
+                    ObjMaterialMapping>::failure(
+                        makeSectionError(
+                            i,
+                            "Section has no render batch"));
+            }
+        }
+
+        ObjMaterialMapping mapping;
+
+        mapping.materials.reserve(
+            sections.size());
+
+        mapping.textures.reserve(
+            sections.size());
+
+        mapping.sectionAssignments.reserve(
+            sections.size());
+
+        for (std::size_t sectionIndex = 0;
+            sectionIndex < sections.size();
+            ++sectionIndex)
+        {
+            const auto batchIndex =
+                *sectionBatches[sectionIndex];
+
+            const auto& batch =
+                batches[batchIndex];
+
+            const auto& binding =
+                batch.textureBindings.front();
+
+            const auto textureIndex =
+                findOrAddTexture(
+                    mapping,
+                    binding.reference);
+
+            const auto materialIndex =
+                mapping.materials.size();
+
+            ObjMaterial material;
+
+            material.name =
+                "material_" +
+                std::to_string(materialIndex);
+
+            material.state =
+                batch.material;
+
+            material.diffuseTextureIndex =
+                textureIndex;
+
+            material.useTextureAlpha =
+                batch.material.blendMode ==
+                assets::BlendMode::Masked;
+
+            material.sampler =
+                binding.sampler;
+
+            material.coordinates =
+                binding.coordinates;
+
+            mapping.materials.push_back(
+                std::move(material));
+
+            mapping.sectionAssignments.push_back(
+                ObjSectionAssignment
+                {
+                    static_cast<std::uint32_t>(
+                        sectionIndex),
+
+                    materialIndex
+                });
+        }
+
+        return core::Result<ObjMaterialMapping>::success(std::move(mapping));
+    }
+}
