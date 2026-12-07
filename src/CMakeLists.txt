@@ -16,6 +16,7 @@
     exporters/ObjMaterialMapper.cpp
     exporters/MtlWriter.cpp
     exporters/ObjTextureExporter.cpp
+    exporters/ObjModelExporter.cpp
     io/BinaryFile.cpp
     io/BinaryReader.cpp
     io/ChunkReader.cpp
