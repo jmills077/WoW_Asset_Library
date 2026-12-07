@@ -15,6 +15,20 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 option(WOW_BUILD_TOOLS "Build asset inspection tools" ON)
 option(WOW_BUILD_TESTS "Build unit tests" ON)
 
+include(FetchContent)
+
+set(JSON_BuildTests OFF CACHE BOOL "" FORCE)
+set(JSON_Install OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+    nlohmann_json
+    GIT_REPOSITORY https://github.com/nlohmann/json.git
+    GIT_TAG v3.11.3
+    GIT_SHALLOW TRUE
+)
+
+FetchContent_MakeAvailable(nlohmann_json)
+
 # Core library
 add_subdirectory(src)
 

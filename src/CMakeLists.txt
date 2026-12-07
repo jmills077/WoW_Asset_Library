@@ -38,6 +38,7 @@
     formats/m2/M2TextureParser.cpp
     formats/m2/M2LookupParser.cpp
     resources/AssetResourceIndex.cpp
+    resources/WowExportManifestLoader.cpp
 )
 
 add_library(wow::assets ALIAS wow_asset_library)
@@ -48,4 +49,10 @@ target_include_directories(wow_asset_library PUBLIC
 
 target_compile_features(wow_asset_library PUBLIC
     cxx_std_20
+)
+
+target_link_libraries(
+    wow_asset_library
+    PRIVATE
+        nlohmann_json::nlohmann_json
 )

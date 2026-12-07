@@ -66,6 +66,7 @@ add_executable(wow_asset_tests
     formats/m2/M2TextureParserTests.cpp
     formats/m2/M2LookupParserTests.cpp
     resources/AssetResourceIndexTests.cpp
+    resources/WowExportManifestLoaderTests.cpp
 )
 
 target_link_libraries(wow_asset_tests PRIVATE

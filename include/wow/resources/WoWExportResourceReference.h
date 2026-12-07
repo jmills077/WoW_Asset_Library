@@ -1,0 +1,20 @@
+#pragma once
+
+#include <cstdint>
+#include <filesystem>
+#include <string>
+
+namespace wow::resources
+{
+    struct WowExportResourceReference
+    {
+        std::uint32_t fileDataId = 0;
+
+        std::string relativePath;
+
+        std::filesystem::path physicalPath;
+
+        bool operator==(
+            const WowExportResourceReference&) const = default;
+    };
+}
