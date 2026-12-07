@@ -1,0 +1,82 @@
+# WoWAssetLibrary — Architectural findings register
+
+Consolidated from prior source review discussions; not a fresh audit of the current working tree. Priorities: P1 architectural/correctness impediments, P2 maintainability or scalability, P3 smaller improvements. No P0 identified. Open findings include risks and proposals, not only confirmed defects. Reinspect source before implementation. Status: 2 resolved by user, 1 deferred, 69 open.
+
+| Finding | Priority | Summary | Work package | Status |
+|---|---|---|---|---|
+| F-001 | P1 | MTL tests omitted from CMake | W0.1/W9.8 | Resolved |
+| F-002 | P1 | Filename case mismatch | W9.10 (early) | Open |
+| F-003 | P1 | OBJ exporter depends on M2 | W8.1–5 | Open |
+| F-004 | P1 | Texture decoding inside exporter | W7.3/W8.4 | Open |
+| F-005 | P1 | Per-model resource index ownership | W6.6–9/W7.4–8 | Open |
+| F-006 | P2 | Repeated M2 parsing | W2.11–12/W7.1 | Open |
+| F-007 | P2 | File cohesion and API visibility | W9.2–4 (throughout) | Open |
+| F-008 | P2 | Result access audit | W1.2 | Open |
+| F-009 | P2 | Consumer build/package integration | Future | Deferred |
+| F-010 | P3 | Consolidate ErrorCode and Error | W1.1 | Open |
+| F-011 | P2 | Diagnostic context | W1.3 | Open |
+| F-012 | P2 | Invalid Result access policy | W1.2 | Open |
+| F-013 | P3 | Intermediate Result moves | W1.2 | Open |
+| F-014 | P2 | BinaryFile ownership/copies | W1.4 | Open |
+| F-015 | P2 | Borrowed-data lifetime contracts | W1.4/W3.10 | Open |
+| F-016 | P2 | Diagnostic offset coordinates | W1.5 | Open |
+| F-017 | P3 | Vector header consolidation | W1.6 | Open |
+| F-018 | P3 | Consistent FourCC usage | W0.1 | Resolved |
+| F-019 | P2 | Shared array descriptor | W1.7/W2.4–10 | Open |
+| F-020 | P2 | Repeated array parsing | W1.7/W2.4–10 | Open |
+| F-021 | P3 | Binary math helpers | W1.8 | Open |
+| F-022 | P2 | Repeated header array validation | W1.7/W2.7–10 | Open |
+| F-023 | P2 | Partial native validation guarantees | W2.7–12 | Open |
+| F-024 | P2 | Native parser file cohesion | W2.4–10 | Open |
+| F-025 | P2 | Shared BC size calculations | W2.1–2 | Open |
+| F-026 | P2 | Native buffer ownership/copies | W2.3/W2.8/W5.8 | Open |
+| F-027 | P2 | Vertex attribute validation | W3.2 | Open |
+| F-028 | P2 | Mesh section ownership | W3.3/W5.1 | Open |
+| F-029 | P3 | Reusable math operations | W1.6/W3.2 | Open |
+| F-030 | P1 | Complete common shader/material representation | W3.6–7/W4.6–10 | Open |
+| F-031 | P2 | Material ownership/deduplication | W3.7–9/W5.5 | Open |
+| F-032 | P2 | Canonical resource identity | W3.5/W6.2 | Open |
+| F-033 | P2 | Separate preview policy | W3.8/W4.9 | Open |
+| F-034 | P2 | Retained duplicate binding data | W5.6–8/W9.1 | Open |
+| F-035 | P2 | Common asset ownership contracts | W3.10 | Open |
+| F-036 | P2 | Canonical coordinates | W3.4 | Open |
+| F-037 | P3 | Common asset header consolidation | W3.1 | Open |
+| F-038 | P1 | Rendering semantics in assembly | W4.1–6 | Open |
+| F-039 | P2 | Shader definition/trait consolidation | W4.2–3 | Open |
+| F-040 | P3 | Known shader range checks | W4.4 | Open |
+| F-041 | P2 | Shader names and metadata tables | W4.2–4 | Open |
+| F-042 | P2 | Native material/texture flags | W4.5 | Open |
+| F-043 | P1 | Separate material construction from geometry | W4.7–8/W5.4 | Open |
+| F-044 | P2 | Redundant dependency information | W4.7–10 | Open |
+| F-045 | P1 | Authoritative model vs diagnostics | W5.6–8/W7.9/W9.1 | Open |
+| F-046 | P3 | Intermediate index allocation | W5.1–2 | Open |
+| F-047 | P2 | Resolution completeness | W4.10 | Open |
+| F-048 | P2 | Fragmented native assembly input | W2.11/W5.3 | Open |
+| F-049 | P3 | Filesystem normalization | W1.9 | Open |
+| F-050 | P2 | Identity scope and physical paths | W6.2 | Open |
+| F-051 | P1 | Quadratic index registration copying | W6.3 | Open |
+| F-052 | P2 | Cohesive native parsing orchestration | W2.11–12/W7.1 | Open |
+| F-053 | P2 | Native dependency discovery vs manifest validation | W7.2/W7.7 | Open |
+| F-054 | P3 | Category-aware lookup efficiency | W7.7 | Open |
+| F-055 | P2 | Index primary model resources | W6.4 | Open |
+| F-056 | P1 | Reusable texture loading and caching | W3.11/W6.9/W7.3 | Open |
+| F-057 | P2 | Isolate wow.export adapter | W7.5–6 | Open |
+| F-058 | P2 | Token/path validation overlap | W8.6 | Open |
+| F-059 | P2 | Repeated serialization | W8.7 | Open |
+| F-060 | P2 | Incomplete export packages on failure | W8.8 | Open |
+| F-061 | P2 | Texture identity and deduplication | W6.10/W8.3 | Open |
+| F-062 | P2 | Repeated CLI parsing orchestration | W2.12/W8.10 | Open |
+| F-063 | P2 | BLP inventory classification duplication | W2.3/W8.10 | Open |
+| F-064 | P3 | CLI diagnostic formatting | W8.12 | Open |
+| F-065 | P3 | CLI dispatch/argument validation | W8.11 | Open |
+| F-066 | P2 | Binary fixtures | W9.5 (incremental) | Open |
+| F-067 | P2 | Filesystem fixtures | W9.6 (incremental) | Open |
+| F-068 | P2 | Preserve behavioral coverage | W9.7 (throughout) | Open |
+| F-069 | P1 | Real-asset integration tests | W0.2–3/W9.12 | Open |
+| F-070 | P2 | Performance and memory baseline | W0.4/W9.12 | Open |
+| F-071 | P2 | CMake source completeness | W9.8 (early) | Open |
+| F-072 | P2 | Warnings and sanitizers | W9.9 (early) | Open |
+
+## Closure policy
+
+Record source locations, actual change, regression evidence and commit when closing each finding. A planned work package is not evidence of resolution. Reassess priorities when implementation reveals new evidence. F-001 and F-018 were reported fixed and tested locally; confirm at baseline. F-009 packaging/install/Unreal build integration remains deferred, while portability and CMake hygiene are covered by F-002, F-071 and F-072.

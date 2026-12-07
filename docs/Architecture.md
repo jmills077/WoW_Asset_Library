@@ -1,0 +1,88 @@
+# WoWAssetLibrary — Target architecture
+
+Status: agreed direction, with detailed implementation contracts pending. C++20 standalone library; Unreal integration is external. This document records the consolidated design rather than a verbatim register of all 64 historical decisions.
+
+## Purpose and scope
+
+Parse native WoW assets and reconstruct engine-independent geometry, materials, textures and eventually collision, animation and world placements. wow.export is an extraction/source adapter, not the geometry or texture conversion engine. OBJ/MTL/TGA remain validation and interoperability consumers. Preserve the validated DesolaceRock01 and SwampSorrowCanopyTree02 outputs throughout refactoring.
+
+## Modules and dependency rules
+
+The following are permitted direct library dependencies, not required includes. No cycles or Unreal dependencies are permitted.
+
+| Module | Responsibility | Permitted dependencies |
+|---|---|---|
+| core | Result, Error and diagnostic context | None |
+| math | Mathematical value types | None |
+| io | Binary reading, chunks, arrays, filesystem utilities | core, math |
+| assets | Authoritative engine-independent data | core, math |
+| formats | Native parsing, codecs and interchange serialization | core, math, io, assets |
+| rendering | Native shader/material interpretation and common analysis | core, math, formats, assets |
+| assembly | Geometry reconstruction and material association | core, math, formats, assets, rendering |
+| resource_management | Resource identity lookup, access and caching | core, io, assets |
+| loaders | Native dependency selection and reconstruction orchestration | core, io, formats, assets, assembly, resource_management |
+| sources | External extraction adapters and manifest validation | core, io, assets, formats, resource_management, loaders |
+| exporters | Common asset translation and package orchestration | core, math, io, assets, formats, rendering, resource_management, loaders |
+
+Native records should not depend on reconstructed assets merely because their module permits that dependency. The top-level resources/ data directory is unchanged. Keep one production CMake target, wow::assets, until a concrete reason to split it exists. Separate primary public interfaces, advanced interfaces and private implementation headers.
+
+## Target organization
+
+Mirror applicable modules under include/wow/, src/ and tests/. Illustrative names, not mandatory one-type-per-file rules:
+
+```text
+core/                   Error.h, Result.h
+math/                   Vector.h, BoundingBox.h
+io/                     BinaryFile, BinaryReader, ChunkReader, FourCC,
+                        ArrayDescriptor/ArrayReader, BinaryMath, FileSystem
+formats/
+  blp/                  BlpHeader, BlpTexture, BlpParser, BlpDecoder
+  codecs/               BcDecoder
+  m2/                   M2Container, M2Header, M2Model, M2Parser,
+                        cohesive native record/parser families
+    skin/               SkinProfile, SkinParser, native topology and records
+  obj/                  ObjWriter, MtlWriter, MTL-specific records
+  tga/                  TgaWriter
+assets/                 ModelAsset, StaticMesh, Material, Shader, RenderBatch,
+                        TextureReference, TextureBinding, TextureAsset, Image
+rendering/
+  m2/                   M2Shader, M2PixelShader, M2VertexShader,
+                        M2MaterialInterpreter, M2TextureBindingResolver
+assembly/m2/            Geometry and model assembly, optional diagnostics
+resource_management/    AssetResourceIndex, ResourceProvider,
+                        FilesystemResourceProvider, AssetCache
+loaders/                M2ModelLoader, TextureLoader, AssetLoadingContext
+sources/wowexport/      Manifest parsing, registration and source adapter
+exporters/obj/          ObjMaterialMapper, ObjTextureExporter, ObjModelExporter
+```
+
+SKIN belongs under M2; WMO references M2 doodads indirectly rather than parsing SKIN. Organize future BONE/SKEL/ANIM under their owning format family only after verifying exclusivity. WMO and ADT modules are future extensions, not empty scaffolding to create now. Consolidate cohesive concepts, not arbitrary file counts.
+
+## Common asset contract
+
+- StaticMesh owns vertices, 32-bit indices, sections and bounds. Preserve overlapping sections, multiple batches per section, degenerate triangles and other deliberate supported cases. Validate finite attributes, ranges and triangle alignment. Keep current interleaved position/normal/two UV representation initially.
+- ModelAsset owns geometry, material table and render batches. Batches reference section and material indices and preserve render order/layer information. Deduplicate only semantically equivalent materials.
+- Material separates render state (blend, two-sided, unlit, depth test/write), shader semantics and texture bindings. Bindings carry resource reference, slot, sampler and coordinate selection. Preview policy is derived rather than authoritative binding data.
+- Shared Shader contract exposes semantic behavior independent of M2/WMO/ADT IDs. Native-specific implementations or composition are acceptable; decide at W3.6 after examining actual shader tables. No consumer downcasts or RTTI requirement. Preserve native provenance optionally. Deterministic semantic equality is required; do not claim arbitrary mathematical equivalence. Distinguish recognized, semantically understood, unresolved and consumer-unsupported behavior. No silent fallback.
+- TextureAsset is container-independent; Image is decoded RGBA8; BlpTexture is native. Models reference textures rather than own pixels. Avoid permanently retaining both compressed and decoded copies without need.
+- Preserve existing validated M2 coordinate behavior. Document axes, handedness, units, winding and UV origin from actual source/reference assets; convert at consumer boundaries. Do not guess WMO/ADT transforms.
+
+## Parsing, ownership and loading
+
+Use shared bounded binary readers, explicit diagnostic origins, checked array descriptors and reusable record-reading helpers. Preserve format-specific validation and distinguish descriptor, bounds, record and semantic checks. Native parsers retain serialized flags and unknown values where appropriate. Cohesive parsed M2/SKIN representations should eliminate duplicate parsing while preserving partial inspection workflows. Establish explicit borrowing contracts and move-oriented large owners where appropriate; no blanket move-only rule. Reconstructed assets must outlive native input buffers.
+
+Resource identity is distinct from physical path and consumer configuration. Scope identities to the relevant dataset; normalize absent IDs and define filename fallback without conflating structural equality with resolved identity. Maintain category-aware manifest validation and native SKIN selection order. Atomic batch registration must precede sharing a growing index. Providers locate/read resources; loaders reconstruct; caches retain reusable immutable assets keyed by identity and relevant configuration. Initial cache is synchronous with explicit clearing; eviction/concurrency deferred. Missing unused textures/LOD files remain permissible where existing behavior allows; required primary SKIN failures remain errors.
+
+Assembly produces one authoritative ModelAsset plus optional native diagnostics referencing common entries where possible. Temporary compatibility interfaces may exist during migration but must be removed after the last consumer migrates. Source adapters must not be required by native loaders. Exporters consume common assets and reusable texture loading, enforce destination compatibility and avoid incomplete published packages.
+
+## Future extensions and boundaries
+
+Collision geometry independent of visual geometry; WMO grouped geometry and doodad references; ADT terrain, water and placements; reusable assets separate from instances. Higher-level world/terrain asset families are proposals to validate against native files. Unreal consumes common C++ assets directly, handles coordinate conversion, material translation and persistent .uasset reuse. In-memory cache is distinct from persistent engine reuse. Verify build/linking, exceptions, RTTI and texture creation in a later integration prototype.
+
+## Open design checkpoints
+
+Result invalid-access policy; diagnostic origin model; generic array interface; resource identity scope; shader semantics/equality/ownership; optional native diagnostics; atomic registration failure handling; loading context/cache ownership; exact canonical coordinates. No new advanced shader calculations, collision parsing, WMO/ADT parsing, animation, glTF exporter or Unreal integration during structural refactoring. Packaging/install/export configuration deferred.
+
+## Validation status
+
+Architecture was conceptually evaluated against existing M2, shared textures, OBJ/glTF, advanced shaders, collision, WMO, ADT, Unreal and regional reconstruction. These are design assessments, not verified implementations. No new compilation or tests were performed while preparing this document.

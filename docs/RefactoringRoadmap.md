@@ -1,0 +1,177 @@
+# WoWAssetLibrary — Refactoring roadmap
+
+Status: planning complete in outline; implementation begins with W0. Use the existing refactoring branch. No production changes until baseline is captured. Work package IDs are stable within this document; individual packages may span several commits or be grouped when independently safe.
+
+## Baseline and milestones
+
+Last reported baseline: 1,649 passing tests, with omitted MTL tests restored and BLP FourCC changes validated. Reconfirm locally. Reference models: DesolaceRock01 (opaque) and SwampSorrowCanopyTree02 (four material assignments, three unique textures, opaque/masked). Preserve actual native inputs outside version control; capture geometry counts, positions/normals/UVs, bounds, sections, per-batch state/shader/bindings/order, texture IDs/encoding/dimensions/mips/decoded pixel checksums, OBJ/MTL/TGA outputs and Blender appearance. Do not invent missing baseline values.
+
+| Milestone | Gate | Suggested tag |
+|---|---|---|
+| M0 | Clean validated original source, before W0 | pre-architecture-refactor |
+| M1 | W0 complete | refactor-regression-ready |
+| M2 | W2 complete | refactor-native-formats |
+| M3 | W5 complete | refactor-common-assets |
+| M4 | W7 complete | refactor-resource-loading |
+| M5 | W9 complete | architecture-refactor-complete |
+
+At every commit: compile, affected tests, full Debug suite, relevant integration tests, update CMake and findings. At each workstream: full Release build/tests. At major milestones: both reference models, Blender material preview, relevant performance comparisons. Sanitizers where supported, particularly before/through ownership and parsing changes. Warnings target-specific; no blanket Werror initially. Tests preserve behavior rather than exact test counts. Performance benchmarks separate from correctness tests; record configuration, workload and measurements, not flaky timing thresholds. Optional real-asset tests fail clearly if explicitly enabled but resources missing. Use exact comparisons where possible and justified tolerances/semantic export comparisons where intentional differences occur.
+
+## Execution order and packages
+
+W0 → W1 → W2 → W3 → W4 → W5 → W6 → W7 → W8 → W9. Compatibility edits across modules are allowed to maintain working builds. Resource identity precedes shared resource management; atomic registration precedes shared index; common shader/material semantics precede exporter migration; remove compatibility only after all consumers migrate. Introduce casing fixes, fixture reuse, CMake completeness checks and warning/sanitizer configurations early, with final audit in W9.
+
+### W0 — Regression safeguards
+
+- [ ] W0.1 — Confirm Git/build baseline
+- [ ] W0.2 — Capture reference outputs
+- [ ] W0.3 — Add optional real-asset integration tests
+- [ ] W0.4 — Capture performance baseline
+
+Exit gate: Both models reproducibly validated.
+
+### W1 — Core, math and I/O
+
+- [ ] W1.1 — Consolidate Error/ErrorCode
+- [ ] W1.2 — Strengthen Result contracts
+- [ ] W1.3 — Centralize diagnostic context
+- [ ] W1.4 — Binary ownership/borrowing
+- [ ] W1.5 — Absolute diagnostic offsets
+- [ ] W1.6 — Consolidate math types
+- [ ] W1.7 — Shared array infrastructure
+- [ ] W1.8 — Binary math helpers
+- [ ] W1.9 — Filesystem normalization
+
+Exit gate: Foundations tested, existing consumers functional.
+
+### W2 — Native formats
+
+- [ ] W2.1 — Relocate BC
+- [ ] W2.2 — Shared compressed size
+- [ ] W2.3 — BLP classification/ownership
+- [ ] W2.4 — M2 materials
+- [ ] W2.5 — M2 textures
+- [ ] W2.6 — M2 vertices
+- [ ] W2.7 — M2 lookup/header
+- [ ] W2.8 — M2 container
+- [ ] W2.9 — Move SKIN beneath M2
+- [ ] W2.10 — SKIN parser migration
+- [ ] W2.11 — Cohesive native representations
+- [ ] W2.12 — Complete native parsing interfaces
+
+Exit gate: Native records, geometry and decoded pixels preserved.
+
+### W3 — Common assets
+
+- [ ] W3.1 — Consolidate headers
+- [ ] W3.2 — Vertex validation
+- [ ] W3.3 — Mesh section ownership
+- [ ] W3.4 — Document coordinates
+- [ ] W3.5 — Resource identity
+- [ ] W3.6 — Shared Shader contract
+- [ ] W3.7 — Material representation
+- [ ] W3.8 — Separate preview policy
+- [ ] W3.9 — Material-indexed batches
+- [ ] W3.10 — Ownership contracts
+- [ ] W3.11 — TextureAsset
+
+Exit gate: Common types express existing rendering without native records.
+
+### W4 — Rendering
+
+- [ ] W4.1 — Establish module
+- [ ] W4.2 — Pixel shader consolidation
+- [ ] W4.3 — Vertex shader consolidation
+- [ ] W4.4 — Shader selection/names
+- [ ] W4.5 — Native flags
+- [ ] W4.6 — Common shader interpretation
+- [ ] W4.7 — Texture binding resolution
+- [ ] W4.8 — Common material construction
+- [ ] W4.9 — Shader analysis
+- [ ] W4.10 — Equality and resolution status
+
+Exit gate: All existing mappings and supported semantics preserved.
+
+### W5 — Assembly
+
+- [ ] W5.1 — Mesh/section assembly
+- [ ] W5.2 — Eliminate intermediate indices
+- [ ] W5.3 — Cohesive inputs
+- [ ] W5.4 — Integrate materials
+- [ ] W5.5 — Material deduplication
+- [ ] W5.6 — Authoritative ModelAsset
+- [ ] W5.7 — Optional diagnostics
+- [ ] W5.8 — Reduce retained copies
+
+Exit gate: Authoritative common reconstruction with temporary compatibility only.
+
+### W6 — Resource management
+
+- [ ] W6.1 — Rename module
+- [ ] W6.2 — Identity/path policy
+- [ ] W6.3 — Atomic batch registration
+- [ ] W6.4 — Index primary models
+- [ ] W6.5 — Binary resource ownership
+- [ ] W6.6 — Provider interface
+- [ ] W6.7 — Filesystem provider
+- [ ] W6.8 — Shared index ownership
+- [ ] W6.9 — Model/texture caching
+- [ ] W6.10 — Central identity comparisons
+
+Exit gate: Atomicity, dataset scope and reuse tested.
+
+### W7 — Loaders and sources
+
+- [ ] W7.1 — Simplify M2 loader
+- [ ] W7.2 — Dependency discovery/selection
+- [ ] W7.3 — TextureLoader
+- [ ] W7.4 — AssetLoadingContext
+- [ ] W7.5 — Relocate wow.export adapter
+- [ ] W7.6 — Consolidate manifests
+- [ ] W7.7 — Category-aware validation
+- [ ] W7.8 — Shared resources
+- [ ] W7.9 — Common loading results
+
+Exit gate: One parse per uncached reconstruction; inputs can be destroyed.
+
+### W8 — Exporters and inspector
+
+- [ ] W8.1 — Independent writer contracts
+- [ ] W8.2 — Move serialization to formats
+- [ ] W8.3 — Common material mapping
+- [ ] W8.4 — Delegate texture loading
+- [ ] W8.5 — ModelAsset export
+- [ ] W8.6 — Token/path validation
+- [ ] W8.7 — Remove redundant serialization
+- [ ] W8.8 — Package failure handling
+- [ ] W8.9 — Options/reports consolidation
+- [ ] W8.10 — Inspector parsing workflows
+- [ ] W8.11 — CLI processing
+- [ ] W8.12 — Diagnostic formatting
+
+Exit gate: Both models export, unsupported materials rejected, CLI preserved.
+
+### W9 — Final cleanup
+
+- [ ] W9.1 — Remove compatibility
+- [ ] W9.2 — Directory/namespace audit
+- [ ] W9.3 — Dependency audit
+- [ ] W9.4 — Public/private headers
+- [ ] W9.5 — Binary fixtures
+- [ ] W9.6 — Filesystem fixtures
+- [ ] W9.7 — Coverage audit
+- [ ] W9.8 — CMake completeness
+- [ ] W9.9 — Warnings/sanitizers
+- [ ] W9.10 — Casing/portability
+- [ ] W9.11 — Documentation
+- [ ] W9.12 — Final regression/performance
+
+Exit gate: All gates passed; no obsolete compatibility or prohibited dependencies.
+
+## Implementation protocol
+
+Inspect current source, agree on contract, implement a small change, compile, test, review, commit. Do not proceed with a known regression. Use descriptive commits such as `refactor(core): consolidate error definitions`. Preserve explicit binary validation and native diagnostic information. Update this roadmap and findings register at each checkpoint.
+
+## Scope exclusions
+
+No new advanced shader calculations, collision parsing, WMO/ADT, animation, glTF export, Unreal integration or package/install infrastructure in this refactor. Cache eviction and concurrency deferred.
