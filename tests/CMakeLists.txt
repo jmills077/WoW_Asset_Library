@@ -13,6 +13,9 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(googletest)
 
+# Shared regression infrastructure
+add_subdirectory(regression)
+
 add_executable(wow_asset_tests
     assets/StaticMeshTests.cpp
     assets/ImageTests.cpp
@@ -71,10 +74,12 @@ add_executable(wow_asset_tests
     formats/m2/M2LookupParserTests.cpp
     resources/AssetResourceIndexTests.cpp
     resources/WowExportManifestLoaderTests.cpp
+    regression/ChecksumTests.cpp
 )
 
 target_link_libraries(wow_asset_tests PRIVATE
     wow::assets
+    wow::regression_support
     GTest::gtest_main
 )
 
