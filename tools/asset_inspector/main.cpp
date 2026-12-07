@@ -8,6 +8,7 @@
 #include "SkinInspector.h"
 #include "M2ObjExporter.h"
 #include "ModelInspector.h"
+#include "ManifestInspector.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -393,6 +394,25 @@ int main(int argc, char* argv[])
             }
 
             return wow::tools::runModelInspector(
+                argv[2],
+                argv[3]);
+        }
+
+        if (std::string_view{ argv[1] } == "--manifest-inspect")
+        {
+            if (argc != 4)
+            {
+                std::cerr
+                    << "Usage:\n"
+                    << "  wow_asset_inspector "
+                    << "--manifest-inspect "
+                    << "<manifest-path> "
+                    << "<export-root>\n";
+
+                return 1;
+            }
+
+            return wow::tools::runManifestInspector(
                 argv[2],
                 argv[3]);
         }
