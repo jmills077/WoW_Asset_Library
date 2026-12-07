@@ -6,6 +6,7 @@ add_executable(wow_asset_inspector
     M2ObjExporter.cpp
     ModelInspector.cpp
     ManifestInspector.cpp
+    ModelObjExporter.cpp
 )
 
 target_link_libraries(wow_asset_inspector PRIVATE
