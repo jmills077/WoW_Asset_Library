@@ -42,12 +42,14 @@ add_executable(wow_asset_tests
     exporters/ObjWriterTests.cpp
     exporters/ObjMaterialMapperTests.cpp
     exporters/ObjMaterialWriterTests.cpp
+    exporters/ObjTextureExporterTests.cpp
     core/ResultTests.cpp
     io/BinaryFileTests.cpp
     io/BinaryReaderTests.cpp
     io/FourCCTests.cpp
     io/ChunkReaderTests.cpp
     loaders/M2ModelLoaderTests.cpp
+    loaders/WowExportModelLoaderTests.cpp
     codecs/bc/BcDecoderTests.cpp
     codecs/bc/BcImageDecoderTests.cpp
     formats/blp/BlpParserTests.cpp
