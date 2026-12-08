@@ -17,6 +17,7 @@ add_library(wow_asset_library STATIC
     exporters/MtlWriter.cpp
     exporters/ObjTextureExporter.cpp
     exporters/ObjModelExporter.cpp
+    exporters/M2ObjModelExporter.cpp
     io/BinaryFile.cpp
     io/BinaryReader.cpp
     io/ChunkReader.cpp
