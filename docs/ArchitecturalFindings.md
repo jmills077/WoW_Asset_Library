@@ -94,3 +94,22 @@ Baseline commit: `661e6c6038ea26c92a0cf36d54fbe15d851137cd`.
 - F-069: `tests/regression/` provides checksums, snapshot serialization, capture and comparison; `tests/integration/ModelRegressionTests.cpp` and its CMake registration provide two opt-in real-asset tests. Both passed in Debug and Release; independent captures matched and JSON SHA-256 hashes matched. Reference snapshots committed by user; exact commit hash not supplied. W9.12 remains a final revalidation gate.
 - F-070: `tests/regression/BenchmarkMain.cpp` and its CMake target provide a standalone warm-cache Release benchmark. Twelve operation/asset summaries captured; see `RegressionBaseline.md`. Memory/allocations not measured; keep open for W9.12. Benchmark commit hash not supplied.
 - F-068 remains open: two real assets supplement existing unit coverage but do not complete the coverage audit. No other finding is closed by the existence of regression safeguards.
+
+## Branch `refactor/portability-and-model-contract` (pending review)
+
+Changes proposed in one pull request against `feature/refactor`. Statuses above are left unchanged until the PR is reviewed and merged.
+
+| Finding | Change | Evidence |
+|---|---|---|
+| F-002 | `WoWExport*` files renamed to `WowExport*` to match classes and every reference | Configures and builds on Linux (previously failed at configure) |
+| F-071 | All sources registered; CI builds every target on Linux and Windows | `.github/workflows/ci.yml` |
+| F-072 | `cmake/CompilerWarnings.cmake`; five GCC warnings fixed; `WOW_WARNINGS_AS_ERRORS` used in Linux CI | GCC Debug/Release and Clang Debug build clean with `-Werror` |
+| F-008, F-012 | `Result::value()`/`error()` abort in every build instead of `assert` | Death tests pass in Debug and Release |
+| F-010, F-011 | Shared `core::withContext`, `core::Failure`, `WOW_TRY` / `WOW_TRY_VOID` | `TryTests`; `M2ModelLoader` 259 -> 118 lines |
+| F-003 | `ObjModelExporter` takes `ModelAsset`; M2 checks moved to `M2ObjModelExporter` | Existing exporter tests unchanged and passing; new neutral-path test |
+| F-004, F-056 (part) | `loaders::TextureLoader` shared by OBJ and glTF export | `TextureLoaderTests` |
+| F-062 (part) | Inspector `--m2-export-obj` uses `M2ModelLoader` | 443 -> 95 lines |
+| New | `MeshVertex` carries bone indices/weights | `M2MeshAssemblerTests.PreservesBoneInfluences` |
+| New | glTF 2.0 export (`GltfModelExporter`, `PngWriter`, `--model-export-gltf`) | `GltfModelExporterTests`, `PngWriterTests` |
+
+Unit tests: 1,730 passing in GCC Debug, GCC Release and Clang Debug. The opt-in real-asset integration tests compile but were not run (assets are not in the repository); run them locally before merging.

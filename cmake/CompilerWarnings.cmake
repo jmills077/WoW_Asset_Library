@@ -11,6 +11,12 @@ function(wow_set_warnings target)
     else()
         target_compile_options(${target} PRIVATE
             -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion)
+        if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+            # Parsers check "count > vector::max_size()" so they stay safe
+            # on 32-bit targets; on 64-bit Clang flags that as always false.
+            target_compile_options(${target} PRIVATE
+                -Wno-tautological-constant-out-of-range-compare)
+        endif()
         if(WOW_WARNINGS_AS_ERRORS)
             target_compile_options(${target} PRIVATE -Werror)
         endif()
