@@ -18,16 +18,19 @@ add_library(wow_asset_library STATIC
     exporters/ObjTextureExporter.cpp
     exporters/ObjModelExporter.cpp
     exporters/M2ObjModelExporter.cpp
+    exporters/GltfModelExporter.cpp
     io/BinaryFile.cpp
     io/BinaryReader.cpp
     io/ChunkReader.cpp
     loaders/M2ModelLoader.cpp
+    loaders/TextureLoader.cpp
     loaders/WowExportModelLoader.cpp
     codecs/bc/BcDecoder.cpp
     formats/blp/BlpParser.cpp
     formats/blp/BlpTexture.cpp
     formats/blp/BlpDecoder.cpp
     formats/tga/TgaWriter.cpp
+    formats/png/PngWriter.cpp
     formats/m2/M2Container.cpp
     formats/m2/M2ContainerParser.cpp
     formats/m2/M2Array.cpp

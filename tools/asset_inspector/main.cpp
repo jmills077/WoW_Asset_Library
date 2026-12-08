@@ -10,6 +10,7 @@
 #include "ModelInspector.h"
 #include "ManifestInspector.h"
 #include "ModelObjExporter.h"
+#include "ModelGltfExporter.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -442,6 +443,30 @@ int main(int argc, char* argv[])
                 argv[5]);
         }
 
+        if (argc >= 2 &&
+            std::string_view(argv[1]) == "--model-export-gltf")
+        {
+            if (argc != 6)
+            {
+                std::cerr
+                    << "Usage:\n"
+                    << "  wow_asset_inspector "
+                    << "--model-export-gltf "
+                    << "<m2-file> "
+                    << "<manifest-file> "
+                    << "<export-root> "
+                    << "<output-directory>\n";
+
+                return 1;
+            }
+
+            return wow::tools::runModelGltfExporter(
+                argv[2],
+                argv[3],
+                argv[4],
+                argv[5]);
+        }
+
         std::cout
             << "Usage:\n"
             << "  wow_asset_inspector\n"
@@ -451,7 +476,8 @@ int main(int argc, char* argv[])
             << "  wow_asset_inspector --m2-export-obj <m2-file> <skin-file> <output-obj>\n"
             << "  wow_asset_inspector --model-inspect <m2> <skin>\n"
             << "  wow_asset_inspector --manifest-inspect <manifest-path> <export-root>\n"
-            << "  wow_asset_inspector --model-export-obj <m2-file> <manifest-file> <export-root> <output-directory>\n";
+            << "  wow_asset_inspector --model-export-obj <m2-file> <manifest-file> <export-root> <output-directory>\n"
+            << "  wow_asset_inspector --model-export-gltf <m2-file> <manifest-file> <export-root> <output-directory>\n";
 
         return command == "--help" && argc == 2
             ? 0

@@ -12,8 +12,7 @@
 
 #include "wow/core/ErrorCode.h"
 #include "wow/io/BinaryFile.h"
-#include "wow/formats/blp/BlpParser.h"
-#include "wow/formats/blp/BlpDecoder.h"
+#include "wow/loaders/TextureLoader.h"
 #include "wow/formats/tga/TgaWriter.h"
 
 namespace wow::exporters
@@ -426,45 +425,20 @@ namespace wow::exporters
         TextureResult exportTexture(
             const PlannedTexture& texture)
         {
-            const auto file =
-                io::BinaryFile::load(
+            const auto loaded =
+                loaders::TextureLoader::loadBlp(
                     texture.sourcePath);
 
-            if (!file)
+            if (!loaded)
             {
                 return TextureResult::failure(
                     withTextureContext(
-                        file.error(),
+                        loaded.error(),
                         texture.fileDataId,
-                        "file loading"));
+                        "texture loading"));
             }
 
-            const auto blp =
-                formats::blp::BlpParser::parse(
-                    file.value().data());
-
-            if (!blp)
-            {
-                return TextureResult::failure(
-                    withTextureContext(
-                        blp.error(),
-                        texture.fileDataId,
-                        "BLP parsing"));
-            }
-
-            const auto image =
-                formats::blp::BlpDecoder::decodeMipmap(
-                    blp.value(),
-                    0);
-
-            if (!image)
-            {
-                return TextureResult::failure(
-                    withTextureContext(
-                        image.error(),
-                        texture.fileDataId,
-                        "BLP decoding"));
-            }
+            const auto& image = loaded.value().image;
 
             std::error_code error;
 
@@ -487,7 +461,7 @@ namespace wow::exporters
 
             const auto written =
                 formats::tga::TgaWriter::write(
-                    image.value(),
+                    image,
                     texture.outputPath);
 
             if (!written)
@@ -503,10 +477,10 @@ namespace wow::exporters
                 texture.fileDataId,
                 texture.sourcePath,
                 texture.outputPath,
-                image.value().width(),
-                image.value().height(),
-                file.value().size(),
-                image.value().dataSize()
+                image.width(),
+                image.height(),
+                loaded.value().sourceSize,
+                image.dataSize()
                 });
         }
     }

@@ -47,6 +47,7 @@ add_executable(wow_asset_tests
     exporters/ObjTextureExporterTests.cpp
     exporters/ObjModelExporterTests.cpp
     exporters/MtlWriterTests.cpp
+    exporters/GltfModelExporterTests.cpp
     core/ResultTests.cpp
     core/TryTests.cpp
     io/BinaryFileTests.cpp
@@ -54,6 +55,7 @@ add_executable(wow_asset_tests
     io/FourCCTests.cpp
     io/ChunkReaderTests.cpp
     loaders/M2ModelLoaderTests.cpp
+    loaders/TextureLoaderTests.cpp
     loaders/WowExportModelLoaderTests.cpp
     codecs/bc/BcDecoderTests.cpp
     codecs/bc/BcImageDecoderTests.cpp
@@ -61,6 +63,7 @@ add_executable(wow_asset_tests
     formats/blp/BlpTextureTests.cpp
     formats/blp/BlpDecoderTests.cpp
     formats/tga/TgaWriterTests.cpp
+    formats/png/PngWriterTests.cpp
     formats/m2/M2ContainerParserTests.cpp
     formats/m2/M2ArrayTests.cpp
     formats/m2/M2HeaderParserTests.cpp
