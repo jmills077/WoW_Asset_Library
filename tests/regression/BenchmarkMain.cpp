@@ -1,8 +1,8 @@
 #include "SnapshotCapture.h"
 #include "SnapshotSerializer.h"
-#include "wow/loaders/WoWExportModelLoader.h"
+#include "wow/loaders/WowExportModelLoader.h"
 #include "wow/loaders/M2ModelLoader.h"
-#include "wow/exporters/ObjModelExporter.h"
+#include "wow/exporters/M2ObjModelExporter.h"
 #include "wow/formats/blp/BlpParser.h"
 #include "wow/formats/blp/BlpDecoder.h"
 #include "wow/io/BinaryFile.h"
@@ -99,7 +99,7 @@ namespace wow::regression
                 if (temp.path().empty()) throw std::runtime_error("Cannot allocate temporary directory");
                 exporters::ObjModelExportOptions options;
                 options.filenameStem = model.stem().string();
-                return timed([&]{ auto report = require(exporters::ObjModelExporter::exportModel(
+                return timed([&]{ auto report = require(exporters::M2ObjModelExporter::exportModel(
                     loaded.resolvedModel,loaded.resourceIndex,temp.path(),options)); });
             });
             measure("load_and_export", [&]{
@@ -109,7 +109,7 @@ namespace wow::regression
                 options.filenameStem = model.stem().string();
                 return timed([&]{
                     auto result = require(loaders::WowExportModelLoader::load(model,manifest,root));
-                    auto report = require(exporters::ObjModelExporter::exportModel(result.resolvedModel,result.resourceIndex,temp.path(),options));
+                    auto report = require(exporters::M2ObjModelExporter::exportModel(result.resolvedModel,result.resourceIndex,temp.path(),options));
                 });
             });
         }

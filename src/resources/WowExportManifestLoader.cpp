@@ -190,9 +190,10 @@ namespace wow::resources
             // Reject absolute paths, Windows drive
             // references and control characters.
 
-            for (const unsigned char character :
-            relativePath)
+            for (const char rawCharacter : relativePath)
             {
+                const auto character =
+                    static_cast<unsigned char>(rawCharacter);
                 if (character < 32 ||
                     character == 127 ||
                     character == ':')

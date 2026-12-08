@@ -1,4 +1,4 @@
-﻿cmake_minimum_required(VERSION 3.25)
+cmake_minimum_required(VERSION 3.25)
 
 project(
     WoWAssetLibrary
@@ -14,6 +14,9 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Project options
 option(WOW_BUILD_TOOLS "Build asset inspection tools" ON)
 option(WOW_BUILD_TESTS "Build unit tests" ON)
+
+list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
+include(CompilerWarnings)
 
 include(FetchContent)
 

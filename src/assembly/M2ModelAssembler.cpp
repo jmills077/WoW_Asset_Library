@@ -25,17 +25,6 @@ namespace wow::assembly
     {
         using Result = core::Result<ResolvedM2Model>;
 
-        core::Error withContext(
-            std::string_view context,
-            core::Error error)
-        {
-            error.message =
-                std::string(context) +
-                ": " +
-                error.message;
-
-            return error;
-        }
 
         core::Result<void> validateCount(
             std::string_view name,

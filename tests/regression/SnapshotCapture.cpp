@@ -1,8 +1,8 @@
 #include "SnapshotCapture.h"
 #include "Checksum.h"
 #include "wow/assembly/M2ShaderNames.h"
-#include "wow/loaders/WoWExportModelLoader.h"
-#include "wow/exporters/ObjModelExporter.h"
+#include "wow/loaders/WowExportModelLoader.h"
+#include "wow/exporters/M2ObjModelExporter.h"
 #include "wow/formats/blp/BlpParser.h"
 #include "wow/formats/blp/BlpDecoder.h"
 #include "wow/io/BinaryFile.h"
@@ -202,7 +202,7 @@ RegressionSnapshot SnapshotCapture::capture(const fs::path& root,const fs::path&
     std::sort(s.nativeResources.begin(),s.nativeResources.end(),[](const auto& a,const auto& b){return std::tie(a.relativePath,a.fileDataId)<std::tie(b.relativePath,b.fileDataId);});
     if(!fs::create_directories(output)) throw std::runtime_error("Output directory must be new: "+output.string());
     exporters::ObjModelExportOptions options; options.filenameStem=model.stem().string();
-    auto report=require(exporters::ObjModelExporter::exportModel(r,loaded.resourceIndex,output,options),"OBJ export");
+    auto report=require(exporters::M2ObjModelExporter::exportModel(r,loaded.resourceIndex,output,options),"OBJ export");
     for(const auto& entry:fs::recursive_directory_iterator(output)) {
         if(!entry.is_regular_file()) continue;
         auto ext=entry.path().extension().string();

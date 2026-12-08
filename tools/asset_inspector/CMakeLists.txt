@@ -7,6 +7,7 @@ add_executable(wow_asset_inspector
     ModelInspector.cpp
     ManifestInspector.cpp
     ModelObjExporter.cpp
+    ModelGltfExporter.cpp
 )
 
 target_link_libraries(wow_asset_inspector PRIVATE
@@ -16,3 +17,4 @@ target_link_libraries(wow_asset_inspector PRIVATE
 target_compile_definitions(wow_asset_inspector PRIVATE
     WOW_RESOURCE_DIR="${PROJECT_SOURCE_DIR}/resources"
 )
+wow_set_warnings(wow_asset_inspector)

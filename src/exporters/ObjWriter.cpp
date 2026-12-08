@@ -140,8 +140,10 @@ namespace wow::exporters
                 return false;
             }
 
-            for (const unsigned char character : value)
+            for (const char rawCharacter : value)
             {
+                const auto character =
+                    static_cast<unsigned char>(rawCharacter);
                 const bool isLetter =
                     (character >= 'a' &&
                         character <= 'z') ||

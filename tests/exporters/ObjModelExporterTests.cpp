@@ -10,6 +10,7 @@
 
 #include "wow/core/ErrorCode.h"
 #include "wow/loaders/M2ModelLoader.h"
+#include "wow/exporters/M2ObjModelExporter.h"
 #include "wow/exporters/ObjModelExporter.h"
 
 #include "../fixtures/M2ModelFixture.h"
@@ -115,7 +116,7 @@ namespace wow::exporters
         auto exportModel(
             const assembly::ResolvedM2Model& model)
         {
-            return ObjModelExporter::exportModel(
+            return M2ObjModelExporter::exportModel(
                 model,
                 index,
                 outputPath,
@@ -145,6 +146,31 @@ namespace wow::exporters
         EXPECT_TRUE(
             std::filesystem::is_regular_file(
                 outputPath / "textures/100.tga"));
+    }
+
+    TEST_F(ObjModelExporterTests, ExportsEngineNeutralModelAsset)
+    {
+        const auto model = loadModel();
+
+        ASSERT_TRUE(model);
+
+        // The format-neutral exporter needs only the ModelAsset.
+        const auto result =
+            ObjModelExporter::exportModel(
+                model.value().model,
+                index,
+                outputPath,
+                options);
+
+        ASSERT_TRUE(result);
+
+        EXPECT_TRUE(
+            std::filesystem::is_regular_file(
+                outputPath / "sample.obj"));
+
+        EXPECT_EQ(
+            result.value().vertexCount,
+            model.value().model.vertexCount());
     }
 
     TEST_F(ObjModelExporterTests, ReportsGeometryCounts)

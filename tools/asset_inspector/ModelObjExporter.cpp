@@ -6,7 +6,7 @@
 #include "wow/core/Error.h"
 
 #include "wow/loaders/WowExportModelLoader.h"
-#include "wow/exporters/ObjModelExporter.h"
+#include "wow/exporters/M2ObjModelExporter.h"
 
 namespace wow::tools
 {
@@ -130,7 +130,7 @@ namespace wow::tools
             << "Exporting textured OBJ package...\n";
 
         const auto exported =
-            exporters::ObjModelExporter::exportModel(
+            exporters::M2ObjModelExporter::exportModel(
                 resolved,
                 source.resourceIndex,
                 outputDirectory,
