@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.blp binary
+*.m2 binary
+*.skin binary
+*.anim binary
+*.skel binary
+*.bone binary
+*.tga binary
+*.png binary

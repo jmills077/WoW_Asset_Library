@@ -1,0 +1,12 @@
+# Matches the prevailing style: Allman braces, 4-space indent.
+# Not yet applied repo-wide; format files as they are touched.
+BasedOnStyle: Microsoft
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 80
+NamespaceIndentation: All
+AlignAfterOpenBracket: AlwaysBreak
+AllowShortFunctionsOnASingleLine: Empty
+PointerAlignment: Left
+SortIncludes: Never

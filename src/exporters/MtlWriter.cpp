@@ -48,8 +48,10 @@ namespace wow::exporters
                 return false;
             }
 
-            for (const unsigned char character : name)
+            for (const char rawCharacter : name)
             {
+                const auto character =
+                    static_cast<unsigned char>(rawCharacter);
                 if (!isSafeTokenCharacter(character))
                 {
                     return false;
@@ -92,9 +94,10 @@ namespace wow::exporters
                     return false;
                 }
 
-                for (const unsigned char character :
-                component)
+                for (const char rawCharacter : component)
                 {
+                    const auto character =
+                        static_cast<unsigned char>(rawCharacter);
                     if (!isSafeTokenCharacter(character))
                     {
                         return false;

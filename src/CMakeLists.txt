@@ -1,4 +1,4 @@
-﻿add_library(wow_asset_library STATIC
+add_library(wow_asset_library STATIC
     assets/Image.cpp
     assets/StaticMesh.cpp
     assets/ModelAsset.cpp
@@ -59,3 +59,4 @@ target_link_libraries(
     PRIVATE
         nlohmann_json::nlohmann_json
 )
+wow_set_warnings(wow_asset_library)
