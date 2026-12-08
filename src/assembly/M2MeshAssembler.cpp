@@ -40,6 +40,10 @@ namespace wow::assembly
             meshVertex.textureCoordinates =
                 vertex.textureCoordinates;
 
+            meshVertex.boneIndices = vertex.boneIndices;
+
+            meshVertex.boneWeights = vertex.boneWeights;
+
             meshVertices.push_back(meshVertex);
         }
 

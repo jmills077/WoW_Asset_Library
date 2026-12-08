@@ -219,6 +219,44 @@ namespace wow::assembly
         }
     }
 
+    TEST(M2MeshAssemblerTests, PreservesBoneInfluences)
+    {
+        const auto topology =
+            makeTopology({ 0, 1, 2 }, { 0, 1, 2 });
+
+        ASSERT_TRUE(topology);
+
+        auto vertices = makeVertices();
+
+        vertices[1].boneIndices = { 3, 7, 0, 0 };
+        vertices[1].boneWeights = { 200, 55, 0, 0 };
+
+        vertices[2].boneIndices = { 1, 2, 4, 9 };
+        vertices[2].boneWeights = { 64, 64, 64, 63 };
+
+        const auto result =
+            M2MeshAssembler::assemble(
+                vertices, topology.value());
+
+        ASSERT_TRUE(result);
+
+        for (std::size_t i = 0;
+            i < vertices.size();
+            ++i)
+        {
+            const auto& meshVertex =
+                result.value().vertices()[i];
+
+            EXPECT_EQ(
+                meshVertex.boneIndices,
+                vertices[i].boneIndices);
+
+            EXPECT_EQ(
+                meshVertex.boneWeights,
+                vertices[i].boneWeights);
+        }
+    }
+
     TEST(M2MeshAssemblerTests, ResolvesNonIdentityLookup)
     {
         const auto topology =
